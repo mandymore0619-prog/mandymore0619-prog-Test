@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣 AI 生態系訊號週報｜{{DATE_RANGE}}</title>
+  <style>
+    :root {
+      --outer-bg: #dfe4ea;
+      --bg: #ffffff;
+      --bg-alt: #f8fafc;
+      --text: #1e293b;
+      --text-2: #334155;
+      --text-3: #64748b;
+      --line: #e2e8f0;
+      --hl: #0284c7;           /* 廠商與模型名稱專用清透水藍 */
+      --hl-bg: #f0f9ff;
+      --hl-border: #bae6fd;
+      --lead-hl-bg: #e0f2fe;   /* 首頁重點句子 highlight 底色 */
+      --pink-accent: #a855f7;
+      --strong: #db2777;
+      --strong-bg: #fdf2f8;
+      --mid: #0284c7;
+      --mid-bg: #f0f9ff;
+      --weak: #475569;
+      --weak-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--outer-bg);
+      color: var(--text-2);
+      font-size: 15px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hl { color: var(--hl); font-weight: 600; }
+
+    /* 首頁重點句子加粗 highlight */
+    .lead-hl {
+      font-weight: 700;
+      color: #0c4a6e;
+      background: linear-gradient(transparent 55%, var(--lead-hl-bg) 55%);
+      padding: 0 4px;
+    }
+
+    /* 頂部浮動導覽 */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .topbar-inner {
+      max-width: 1140px; margin: 0 auto; padding: 10px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+
+    .masthead { font-size: 13.5px; font-weight: 700; color: var(--text); cursor: pointer; }
+    .masthead span { font-weight: 500; color: var(--hl); margin-left: 8px; font-size: 12.5px; }
+
+    .page-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+    .page-btn {
+      appearance: none; border: 1px solid transparent; background: transparent;
+      color: var(--text-3); font-size: 13px; font-weight: 600;
+      padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: all 0.15s;
+    }
+    .page-btn:hover { background: var(--hl-bg); color: var(--hl); }
+    .page-btn.active { background: var(--text); color: #ffffff; }
+
+    .stage { max-width: 1140px; margin: 28px auto 72px; padding: 0 20px; }
+
+    .page-view { display: none; animation: slideIn 0.22s ease; }
+    .page-view.active { display: block; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .slide {
+      background: var(--bg);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
+      padding: 60px 68px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 768px) { .slide { padding: 36px 24px; border-radius: 12px; } }
+
+    .silk-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .slide-content { position: relative; z-index: 1; }
+
+    .slide-rail {
+      position: absolute; right: 24px; top: 44px; bottom: 44px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 2;
+    }
+    .rail-text { writing-mode: vertical-rl; font-size: 11px; letter-spacing: 0.14em; color: var(--text-3); font-weight: 500; }
+    .rail-line { width: 1px; flex: 1; background: var(--line); margin: 12px 0; }
+    @media (max-width: 768px) { .slide-rail { display: none; } }
+
+    /* 主頁封面 */
+    .cover-slide { min-height: 76vh; display: flex; flex-direction: column; justify-content: center; padding: 72px 84px; }
+    @media (max-width: 768px) { .cover-slide { min-height: auto; padding: 48px 24px; } }
+
+    .cover-center { text-align: center; max-width: 780px; margin: 0 auto 48px; }
+    .cover-sub {
+      display: inline-block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em;
+      color: var(--hl); background: var(--hl-bg); border: 1px solid var(--hl-border);
+      padding: 4px 14px; border-radius: 999px; margin-bottom: 24px;
+    }
+    .cover-title { margin: 0 0 16px 0; font-size: 46px; font-weight: 600; letter-spacing: 0.03em; line-height: 1.25; color: var(--text); }
+    @media (max-width: 640px) { .cover-title { font-size: 30px; } }
+    .cover-org { font-size: 15px; color: var(--text-3); font-weight: 500; letter-spacing: 0.08em; margin-bottom: 32px; }
+    .cover-lead {
+      font-size: 16.5px; line-height: 1.85; color: var(--text-2);
+      background: rgba(248, 250, 252, 0.9); border: 1px solid var(--line);
+      border-radius: 12px; padding: 22px 28px; text-align: left;
+    }
+
+    .agenda-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; border-top: 1px solid var(--line); padding-top: 28px; }
+    @media (max-width: 860px) { .agenda-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .agenda-strip { grid-template-columns: 1fr; } }
+
+    .agenda-btn {
+      appearance: none; text-align: left; cursor: pointer;
+      background: #ffffff; border: 1px solid var(--line); border-radius: 10px;
+      padding: 14px 16px; transition: all 0.15s ease;
+    }
+    .agenda-btn:hover {
+      border-color: var(--hl-border); background: var(--hl-bg);
+      transform: translateY(-2px); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.08);
+    }
+    .agenda-num { font-size: 11px; font-weight: 700; color: var(--pink-accent); letter-spacing: 0.08em; margin-bottom: 4px; }
+    .agenda-name { font-size: 15px; font-weight: 600; color: var(--text); }
+
+    /* 內頁標題 */
+    .slide-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 32px; flex-wrap: wrap; gap: 12px;
+    }
+    .slide-en { font-size: 11.5px; letter-spacing: 0.14em; color: var(--pink-accent); font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+    .slide-h2 { margin: 0; font-size: 28px; font-weight: 600; color: var(--text); letter-spacing: 0.01em; }
+    .back-home {
+      font-size: 13px; font-weight: 600; color: var(--hl); background: var(--hl-bg);
+      border: 1px solid var(--hl-border); border-radius: 6px; padding: 6px 14px; cursor: pointer; transition: all 0.15s;
+    }
+    .back-home:hover { background: var(--hl); color: #ffffff; }
+
+    /* 三大重點 */
+    .takeaways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    @media (max-width: 860px) { .takeaways { grid-template-columns: 1fr; } }
+    .takeaway-col {
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #ffffff;
+    }
+    .takeaway-num { display: inline-block; width: fit-content; font-size: 11.5px; font-weight: 700; color: var(--pink-accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+    .takeaway-col h3 { margin: 0 0 12px 0; font-size: 17.5px; font-weight: 700; line-height: 1.4; color: var(--text); }
+    .takeaway-list { margin: 0 0 16px 0; padding-left: 18px; color: var(--text-2); font-size: 14.5px; }
+    .takeaway-list li { margin-bottom: 8px; }
+    .takeaway-note {
+      font-size: 13.5px; color: var(--text); padding: 12px 14px;
+      background: var(--hl-bg); border: 1px solid var(--hl-border); border-radius: 8px;
+    }
+    .takeaway-note::before { content: "idea"; display: block; font-size: 11px; font-weight: 700; color: var(--hl); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+
+    /* 趨勢總結 */
+    .trends-grid { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 32px; row-gap: 24px; }
+    @media (max-width: 768px) { .trends-grid { grid-template-columns: 1fr; } }
+    .trend-item { padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: #ffffff; }
+    .trend-name { font-size: 16.5px; font-weight: 700; color: var(--text); margin-bottom: 8px; display: block; }
+    .trend-body { font-size: 14.5px; color: var(--text-2); margin-bottom: 10px; }
+    .trend-imply { font-size: 13.5px; color: var(--text); background: var(--bg-alt); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); }
+
+    /* 大廠動態 */
+    .vendors-grid { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 32px; row-gap: 24px; }
+    @media (max-width: 768px) { .vendors-grid { grid-template-columns: 1fr; } }
+    .vendor-block { border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: #ffffff; }
+    .vendor-name { font-size: 18px; font-weight: 700; color: var(--text); margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .vendor-tag { font-size: 11.5px; font-weight: 600; color: var(--hl); background: var(--hl-bg); border: 1px solid var(--hl-border); padding: 2px 8px; border-radius: 999px; }
+    .vendor-list { margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--text-2); }
+    .vendor-list li { margin-bottom: 10px; }
+
+    /* 情報索引 */
+    .index-controls {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+      background: var(--bg-alt); border: 1px solid var(--line); padding: 14px 16px; border-radius: 10px; margin-bottom: 12px;
+    }
+    .index-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      appearance: none; border: 1px solid var(--line); background: #ffffff; padding: 7px 14px; border-radius: 7px;
+      font-size: 13.5px; font-weight: 600; color: var(--text-2); cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--hl-border); color: var(--hl); }
+    .tab-btn.active { background: var(--text); color: #ffffff; border-color: var(--text); }
+
+    .index-filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .search-input { border: 1px solid var(--line); border-radius: 7px; padding: 7px 12px; font-size: 13.5px; width: 200px; outline: none; background: #ffffff; color: var(--text); }
+    .search-input:focus { border-color: var(--hl); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12); }
+
+    .str-filters { display: inline-flex; background: #ffffff; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+    .str-btn {
+      appearance: none; border: none; border-right: 1px solid var(--line); background: transparent; color: var(--text-3);
+      cursor: pointer; padding: 7px 12px; font-size: 13px; font-weight: 700;
+    }
+    .str-btn:last-child { border-right: none; }
+    .str-btn:hover { background: var(--bg-alt); color: var(--text); }
+    .str-btn.active[data-str="all"] { background: var(--text); color: #ffffff; }
+    .str-btn.active[data-str="strong"] { background: var(--strong-bg); color: var(--strong); }
+    .str-btn.active[data-str="mid"] { background: var(--mid-bg); color: var(--mid); }
+    .str-btn.active[data-str="weak"] { background: var(--weak-bg); color: var(--text); }
+
+    .sig-row { padding: 20px 10px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 155px 1fr 280px; gap: 24px; align-items: start; }
+    .sig-row:hover { background: #fafafa; }
+    @media (max-width: 860px) { .sig-row { grid-template-columns: 1fr; gap: 10px; } }
+    .sig-meta { font-size: 13px; color: var(--text-3); display: flex; flex-direction: column; gap: 5px; font-weight: 500; }
+    .sig-org { color: var(--text); font-weight: 700; font-size: 14.5px; }
+    .sig-badge { display: inline-block; width: fit-content; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .badge-strong { background: var(--strong-bg); color: var(--strong); }
+    .badge-mid { background: var(--mid-bg); color: var(--mid); }
+    .badge-weak { background: var(--weak-bg); color: var(--weak); }
+    .sig-title { font-size: 16px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+    .sig-desc { font-size: 14.5px; color: var(--text-2); }
+    .sig-advice { font-size: 13.5px; color: var(--text); background: var(--hl-bg); border: 1px solid var(--hl-border); padding: 12px 14px; border-radius: 8px; }
+    .sig-advice::before { content: "idea"; display: block; font-size: 11px; font-weight: 700; color: var(--hl); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+
+    /* 講師雷達 */
+    .radar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 860px) { .radar-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .radar-grid { grid-template-columns: 1fr; } }
+    .radar-item { padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: #ffffff; }
+    .radar-name { font-size: 16.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .radar-role { display: inline-block; font-size: 12px; color: var(--hl); background: var(--hl-bg); border: 1px solid var(--hl-border); font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-bottom: 10px; }
+    .radar-bio { font-size: 14px; color: var(--text-2); margin: 0 0 10px 0; }
+    .radar-next { font-size: 13.5px; color: var(--text); font-weight: 600; padding-top: 8px; border-top: 1px solid var(--line); }
+
+    /* 行動清單 & 來源 */
+    .bottom-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; }
+    @media (max-width: 820px) { .bottom-grid { grid-template-columns: 1fr; } }
+    .sub-heading { font-size: 17px; font-weight: 700; color: var(--text); margin: 0 0 14px 0; display: flex; justify-content: space-between; align-items: baseline; }
+    .todo-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 10px; margin: 0 -10px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 14.5px; color: var(--text-2); border-radius: 6px; }
+    .todo-item:hover { background: var(--bg-alt); }
+    .todo-item input { margin-top: 4px; accent-color: var(--hl); cursor: pointer; width: 16px; height: 16px; }
+    .todo-item.done span { text-decoration: line-through; color: #94a3b8; }
+    .watch-list { margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--text-2); }
+    .watch-list li { margin-bottom: 12px; }
+
+    .ref-row { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 14px 8px; border-bottom: 1px solid var(--line); align-items: baseline; }
+    .ref-row:hover { background: #fafafa; }
+    .ref-id { font-weight: 700; color: var(--hl); font-size: 14px; }
+    .ref-title { font-weight: 600; color: var(--text); font-size: 14.5px; margin-bottom: 3px; }
+    .ref-url { font-size: 13px; color: var(--hl); word-break: break-all; text-decoration: none; }
+    .ref-url:hover { text-decoration: underline; }
+
+    .cite { font-size: 11px; font-weight: 600; color: var(--text-3); cursor: pointer; vertical-align: super; margin: 0 1px; padding: 0 2px; border-radius: 2px; text-decoration: none; }
+    .cite:hover { background: var(--bg-alt); color: var(--text); text-decoration: underline; }
+
+    #cite-toast {
+      position: fixed; bottom: 24px; right: 24px; max-width: 380px; background: var(--text); color: #ffffff;
+      padding: 14px 18px; font-size: 13px; line-height: 1.5; border-radius: 8px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2); display: none; z-index: 200;
+    }
+    #cite-toast a { color: #7dd3fc; word-break: break-all; }
+    #cite-toast .close-btn { float: right; cursor: pointer; color: #cbd5e1; margin-left: 12px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="masthead" onclick="switchPage('home')">台灣 AI 生態系訊號週報 <span id="nav-date">{{DATE_RANGE}}</span></div>
+      <nav class="page-nav" id="page-nav">
+        <button class="page-btn active" data-page="home">首頁</button>
+        <button class="page-btn" data-page="trends">重點與趨勢</button>
+        <button class="page-btn" data-page="bigtech">大廠動態</button>
+        <button class="page-btn" data-page="hub">情報索引</button>
+        <button class="page-btn" data-page="radar">講師雷達</button>
+        <button class="page-btn" data-page="actions">行動清單</button>
+        <button class="page-btn" data-page="sources">資料來源</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- PAGE 1: 簡報主頁封面 -->
+    <div class="page-view active" id="view-home">
+      <section class="slide cover-slide">
+        <svg class="silk-bg" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <filter id="blur1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="42" /></filter>
+            <linearGradient id="g-mint" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5eead4" stop-opacity="0.45" />
+              <stop offset="55%" stop-color="#7dd3fc" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="g-pink" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#e9d5ff" stop-opacity="0.52" />
+              <stop offset="50%" stop-color="#fbcfe8" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.18" />
+            </linearGradient>
+          </defs>
+          <path d="M760,-60 C950,30 1060,-10 1240,140 L1240,380 C1080,300 940,220 820,80 Z" fill="url(#g-mint)" filter="url(#blur1)" />
+          <path d="M-40,540 C160,590 290,710 440,840 L-40,840 Z" fill="url(#g-pink)" filter="url(#blur1)" />
+        </svg>
+
+        <div class="slide-rail">
+          <span class="rail-text">Weekly AI Brief</span>
+          <div class="rail-line"></div>
+          <span class="rail-text" id="rail-date">{{DATE_RANGE}}</span>
+        </div>
+
+        <div class="slide-content">
+          <div class="cover-center">
+            <div class="cover-sub" id="hero-kicker">導入顧問與講師群版 ｜ {{DATE_RANGE}}</div>
+            <h1 class="cover-title">台灣 AI 生態系訊號週報</h1>
+            <div class="cover-org">ACE Team ｜ 每週一 9:00 例行出刊</div>
+            <div class="cover-lead" id="hero-lead"></div>
+          </div>
+
+          <div class="agenda-strip">
+            <button class="agenda-btn" onclick="switchPage('trends')">
+              <div class="agenda-num">01 / KEY POINTS</div>
+              <div class="agenda-name">三大重點與趨勢 →</div>
+            </button>
+            <button class="agenda-btn" onclick="switchPage('bigtech')">
+              <div class="agenda-num">02 / BIG TECH</div>
+              <div class="agenda-name">大廠動態 →</div>
+            </button>
+            <button class="agenda-btn" onclick="switchPage('hub')">
+              <div class="agenda-num">03 / SIGNALS</div>
+              <div class="agenda-name">情報索引 →</div>
+            </button>
+            <button class="agenda-btn" onclick="switchPage('radar')">
+              <div class="agenda-num">04 / RADAR</div>
+              <div class="agenda-name">講師雷達 →</div>
+            </button>
+            <button class="agenda-btn" onclick="switchPage('actions')">
+              <div class="agenda-num">05 / ACTIONS</div>
+              <div class="agenda-name">行動與觀察 →</div>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 2: 本週三大重點與趨勢總結 -->
+    <div class="page-view" id="view-trends">
+      <section class="slide">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div>
+              <div class="slide-en">01 / Key Takeaways</div>
+              <h2 class="slide-h2">本週三大重點</h2>
+            </div>
+            <button class="back-home" onclick="switchPage('home')">← 返回封面</button>
+          </div>
+          <div class="takeaways" id="takeaways-grid"></div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div>
+              <div class="slide-en">Market Trends</div>
+              <h2 class="slide-h2">本週趨勢總結</h2>
+            </div>
+          </div>
+          <div class="trends-grid" id="trends-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 3: 大廠動態 -->
+    <div class="page-view" id="view-bigtech">
+      <section class="slide">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div>
+              <div class="slide-en">02 / Big Tech Updates</div>
+              <h2 class="slide-h2">大廠動態：模型與功能更新</h2>
+            </div>
+            <button class="back-home" onclick="switchPage('home')">← 返回封面</button>
+          </div>
+          <div class="vendors-grid" id="vendors-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 4: 情報索引 -->
+    <div class="page-view" id="view-hub">
+      <section class="slide">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div>
+              <div class="slide-en">03 / Signal Directory</div>
+              <h2 class="slide-h2">情報索引</h2>
+            </div>
+            <button class="back-home" onclick="switchPage('home')">← 返回封面</button>
+          </div>
+
+          <div class="index-controls">
+            <div class="index-tabs" id="hub-tabs">
+              <button class="tab-btn active" data-cat="competitors">競爭對手與導入商</button>
+              <button class="tab-btn" data-cat="openai">OpenAI 動向</button>
+              <button class="tab-btn" data-cat="industries">產業落地訊號</button>
+              <button class="tab-btn" data-cat="calendar">活動行事曆</button>
+            </div>
+            <div class="index-filters">
+              <input type="text" id="hub-search" class="search-input" placeholder="搜尋關鍵字..." />
+              <div class="str-filters" id="strength-filter" aria-label="強度篩選">
+                <button class="str-btn active" data-str="all">全部</button>
+                <button class="str-btn" data-str="strong">強</button>
+                <button class="str-btn" data-str="mid">中</button>
+                <button class="str-btn" data-str="weak">弱</button>
+              </div>
+            </div>
+          </div>
+          <div id="hub-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 5: 講師雷達 -->
+    <div class="page-view" id="view-radar">
+      <section class="slide">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div>
+              <div class="slide-en">04 / Lecturer Radar</div>
+              <h2 class="slide-h2">講師雷達</h2>
+            </div>
+            <button class="back-home" onclick="switchPage('home')">← 返回封面</button>
+          </div>
+          <div class="radar-grid" id="radar-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 6: 行動與觀察清單 -->
+    <div class="page-view" id="view-actions">
+      <section class="slide">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div>
+              <div class="slide-en">05 / Action Plan</div>
+              <h2 class="slide-h2">行動與觀察清單</h2>
+            </div>
+            <button class="back-home" onclick="switchPage('home')">← 返回封面</button>
+          </div>
+          <div class="bottom-grid">
+            <div>
+              <div class="sub-heading">
+                <span>本週行動清單（可點擊勾選）</span>
+                <span id="todo-percent" class="hl" style="font-size:14px;">0%</span>
+              </div>
+              <div id="todo-container"></div>
+            </div>
+            <div>
+              <div class="sub-heading"><span>下週觀察清單</span></div>
+              <ul class="watch-list" id="watch-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 7: 資料來源 -->
+    <div class="page-view" id="view-sources">
+      <section class="slide">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div>
+              <div class="slide-en">06 / References</div>
+              <h2 class="slide-h2">資料來源與出處</h2>
+            </div>
+            <button class="back-home" onclick="switchPage('home')">← 返回封面</button>
+          </div>
+          <div class="index-controls" style="margin-bottom: 16px;">
+            <span style="font-size:13.5px; color:var(--text-3);" id="ref-count-label">共收錄 0 筆資料來源</span>
+            <input type="text" id="ref-search" class="search-input" placeholder="搜尋來源標題或網址..." style="width: 240px;" />
+          </div>
+          <div id="sources-list"></div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <div id="cite-toast">
+    <span class="close-btn" onclick="document.getElementById('cite-toast').style.display='none'">✕</span>
+    <div id="cite-toast-body"></div>
+  </div>
+
+  <script>
+    const REPORT_DATA = {{REPORT_CONTENT}};
+
+    function switchPage(pageId) {
+      document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+
+      const targetView = document.getElementById('view-' + pageId);
+      const targetBtn = document.querySelector(`.page-btn[data-page="${pageId}"]`);
+      if (targetView) targetView.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.page-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchPage(btn.dataset.page));
+    });
+
+    function formatCites(str) {
+      return String(str || '').replace(/\[(\d+)\]/g, '<span class="cite" data-ref="$1">[$1]</span>');
+    }
+
+    function renderAll(data) {
+      if (!data) return;
+      if (data.date) {
+        document.getElementById('nav-date').textContent = data.date;
+        document.getElementById('rail-date').textContent = data.date;
+      }
+      if (data.period) document.getElementById('hero-kicker').textContent = `導入顧問與講師群版 ｜ ${data.period}`;
+      if (data.heroLead) document.getElementById('hero-lead').innerHTML = formatCites(data.heroLead);
+
+      const takeaways = data.takeaways || [];
+      document.getElementById('takeaways-grid').innerHTML = takeaways.length ? takeaways.map((t, idx) => `
+        <article class="takeaway-col">
+          <div>
+            <div class="takeaway-num">KEY POINT 0${idx + 1}</div>
+            <h3>${t.title}</h3>
+            <ul class="takeaway-list">${(t.bullets || []).map(b => `<li>${formatCites(b)}</li>`).join('')}</ul>
+          </div>
+          ${t.advice ? `<div class="takeaway-note">${formatCites(t.advice)}</div>` : ''}
+        </article>
+      `).join('') : '<p style="color:var(--text-3)">本週未擷取到三大重點</p>';
+
+      const trends = data.trends || [];
+      document.getElementById('trends-grid').innerHTML = trends.map(t => `
+        <div class="trend-item">
+          <span class="trend-name">${t.name}</span>
+          <div class="trend-body">${formatCites(t.body)}</div>
+          <div class="trend-imply"><span class="hl">idea：</span>${formatCites(t.imply)}</div>
+        </div>
+      `).join('');
+
+      const bigtech = data.bigtech || [];
+      document.getElementById('vendors-grid').innerHTML = bigtech.length ? bigtech.map(v => `
+        <div class="vendor-block">
+          <h3 class="vendor-name">${v.vendor} <span class="vendor-tag">${v.tag || '本週動態'}</span></h3>
+          <ul class="vendor-list">${(v.items || []).map(i => `<li>${formatCites(i)}</li>`).join('')}</ul>
+        </div>
+      `).join('') : '<p style="color:var(--text-3)">本週無額外大廠動態</p>';
+
+      document.getElementById('radar-grid').innerHTML = (data.radarData || []).map(r => `
+        <div class="radar-item">
+          <div class="radar-name">${r.name}</div>
+          <div class="radar-role">${r.role}</div>
+          <p class="radar-bio">${formatCites(r.bio)}</p>
+          <div class="radar-next">→ ${r.next}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('todo-container').innerHTML = (data.todoList || []).map((t, i) => `
+        <label class="todo-item"><input type="checkbox" data-id="${data.date || 'w'}_t${i}" /><span>${formatCites(t)}</span></label>
+      `).join('');
+
+      document.getElementById('watch-list').innerHTML = (data.watchList || []).map(w => `<li>${formatCites(w)}</li>`).join('');
+    }
+
+    let currentCat = 'competitors';
+    let currentStr = 'all';
+    let currentQuery = '';
+
+    function renderHub() {
+      const list = document.getElementById('hub-list');
+      const source = (REPORT_DATA.intelData && REPORT_DATA.intelData[currentCat]) || [];
+      const items = source.filter(item => {
+        const matchStr = currentStr === 'all' || item.str === currentStr;
+        const q = currentQuery.trim().toLowerCase();
+        const matchQ = !q || (item.org + item.title + item.desc + item.advice).toLowerCase().includes(q);
+        return matchStr && matchQ;
+      });
+
+      if (!items.length) {
+        list.innerHTML = `<div style="padding:36px 0; text-align:center; color:var(--text-3);">無符合條件的訊號</div>`;
+        bindCites();
+        return;
+      }
+
+      const strMeta = { strong: ['badge-strong', '強訊號'], mid: ['badge-mid', '中訊號'], weak: ['badge-weak', '弱訊號'] };
+      list.innerHTML = items.map(item => `
+        <div class="sig-row">
+          <div class="sig-meta">
+            <span>${item.date}</span>
+            <span class="sig-org">${item.org}</span>
+            <span class="sig-badge ${(strMeta[item.str] || strMeta.mid)[0]}">${(strMeta[item.str] || strMeta.mid)[1]}</span>
+          </div>
+          <div>
+            <div class="sig-title">${item.title}</div>
+            <div class="sig-desc">${formatCites(item.desc)}</div>
+          </div>
+          <div class="sig-advice">${formatCites(item.advice)}</div>
+        </div>
+      `).join('');
+      bindCites();
+    }
+
+    function renderSources(query = '') {
+      const refs = REPORT_DATA.references || {};
+      const keys = Object.keys(refs).sort((a, b) => Number(a) - Number(b));
+      const q = query.trim().toLowerCase();
+      const filtered = keys.filter(k => !q || (refs[k].title + refs[k].url + k).toLowerCase().includes(q));
+
+      document.getElementById('ref-count-label').textContent = `共收錄 ${keys.length} 筆資料來源（顯示 ${filtered.length} 筆）`;
+      document.getElementById('sources-list').innerHTML = filtered.length ? filtered.map(k => `
+        <div class="ref-row">
+          <div class="ref-id">[${k}]</div>
+          <div>
+            <div class="ref-title">${refs[k].title}</div>
+            ${refs[k].url ? `<a class="ref-url" href="${refs[k].url}" target="_blank" rel="noopener">${refs[k].url}</a>` : ''}
+          </div>
+        </div>
+      `).join('') : '<div style="padding:36px 0; text-align:center; color:var(--text-3);">無符合條件的資料來源</div>';
+    }
+
+    document.getElementById('ref-search').addEventListener('input', e => renderSources(e.target.value));
+
+    function bindCites() {
+      const refs = REPORT_DATA.references || {};
+      document.querySelectorAll('.cite').forEach(el => {
+        el.onclick = e => {
+          e.stopPropagation();
+          const id = el.dataset.ref;
+          const ref = refs[id];
+          const toast = document.getElementById('cite-toast');
+          const body = document.getElementById('cite-toast-body');
+          body.innerHTML = ref
+            ? `<strong>來源 [${id}]</strong><br>${ref.title}<br><a href="${ref.url}" target="_blank" rel="noopener">${ref.url}</a>`
+            : `<strong>來源 [${id}]</strong><br>請前往「資料來源」分頁查看完整清單。`;
+          toast.style.display = 'block';
+        };
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCat = btn.dataset.cat;
+        renderHub();
+      });
+    });
+
+    document.querySelectorAll('.str-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.str-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStr = btn.dataset.str;
+        renderHub();
+      });
+    });
+
+    document.getElementById('hub-search').addEventListener('input', e => {
+      currentQuery = e.target.value;
+      renderHub();
+    });
+
+    function initTodos() {
+      const checkboxes = document.querySelectorAll('#todo-container input[type="checkbox"]');
+      function updateTodo() {
+        let done = 0;
+        checkboxes.forEach(cb => {
+          const row = cb.closest('.todo-item');
+          if (cb.checked) { done++; row.classList.add('done'); }
+          else { row.classList.remove('done'); }
+          localStorage.setItem('ed_todo_' + cb.dataset.id, cb.checked ? '1' : '0');
+        });
+        document.getElementById('todo-percent').textContent = checkboxes.length ? Math.round((done / checkboxes.length) * 100) + '%' : '0%';
+      }
+      checkboxes.forEach(cb => {
+        if (localStorage.getItem('ed_todo_' + cb.dataset.id) === '1') cb.checked = true;
+        cb.addEventListener('change', updateTodo);
+      });
+      updateTodo();
+    }
+
+    renderAll(REPORT_DATA);
+    renderHub();
+    renderSources();
+    initTodos();
+  </script>
+</body>
+</html>

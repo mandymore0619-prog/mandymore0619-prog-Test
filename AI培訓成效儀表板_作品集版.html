@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 培訓成效儀表板｜作品集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Chiron+Hei+HK:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+:root{
+  --ink:#161616;--ink-2:#6A6862;--line:#E6E4DE;
+  --accent:#C7B3FF;--accent-soft:#EFE9FF;--accent-strong:#8E6FF0;--accent-ink:#22114A;--accent-ink2:#5A3CC8;
+  --ground:#E9E7E2;--panel:#FFFFFF;--well:#F4F3EF;--hatch:#C4C3BC;--hatch-line:#B5B4AD;
+  --sans:"Inter","Chiron Hei HK","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground)}
+body{font-family:var(--sans);color:var(--ink);font-size:18px;line-height:1.8;letter-spacing:0.02em;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+.wrap{max-width:1280px;margin:0 auto;padding:56px 40px 96px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
+.label{font-size:15px;line-height:1.5;color:var(--ink-2);letter-spacing:0.08em;font-feature-settings:"palt" 1}
+
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:32px}
+.head h1{margin:0;font-size:40px;line-height:1.3;font-weight:500;letter-spacing:0.01em}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:16px}
+
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border-radius:24px;padding:20px 22px;height:148px;display:flex;flex-direction:column;justify-content:space-between}
+.kpi .v{font-size:clamp(36px,3.2vw,48px);line-height:1;font-weight:400;letter-spacing:-0.04em;font-family:"Inter",sans-serif}
+.kpi .v small{font-size:16px;letter-spacing:0;color:var(--ink-2);margin-left:6px}
+.kpi-top{display:flex;justify-content:space-between;gap:8px}
+.kpi .v{white-space:nowrap}
+.kpi.hl{background:var(--accent)}
+.kpi.hl .label,.kpi.hl .v,.kpi.hl .v small{color:var(--accent-ink)}
+
+.intro{margin:88px 0 0;max-width:760px}
+.intro h2{margin:8px 0 0;font-size:30px;line-height:1.45;font-weight:500;letter-spacing:0.02em}
+
+.story{margin-top:40px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:start}
+.sticky{position:sticky;top:8vh;height:76vh;min-height:500px;max-height:720px}
+.chart{position:relative;height:100%;background:var(--panel);border-radius:28px;overflow:hidden}
+.chart svg,.print svg{display:block;width:100%;font-family:var(--sans)}
+.chart .tick text,.print .tick text{fill:var(--ink-2);font-size:14px;letter-spacing:.02em}
+.chart .lbl,.print .lbl{letter-spacing:.08em;font-feature-settings:"palt" 1}
+.chart .tick line,.print .tick line{stroke:var(--line)}
+.chart .domain,.print .domain{display:none}
+.chs{padding:22vh 0 40vh}
+.ch{min-height:68vh;display:flex;flex-direction:column;justify-content:center;gap:14px;opacity:.28}
+.ch.on{opacity:1}
+.ch .label{color:var(--accent-ink2);font-weight:500}
+.ch h3{margin:0;font-size:30px;line-height:1.45;font-weight:500;letter-spacing:0.02em}
+.ch p{margin:0;color:#3A3A35}
+.ch b{font-weight:500;color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+  .ch{transition:opacity .6s var(--ease)}
+  .ch>*{transition:transform .7s var(--ease);transform:translateY(16px)}
+  .ch.on>*{transform:none}
+  .ch.on>*:nth-child(2){transition-delay:.05s}.ch.on>*:nth-child(3){transition-delay:.1s}
+  .chart svg.enter{animation:fadein .45s var(--ease)}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+}
+.print{display:none}
+.st-tip{position:absolute;pointer-events:none;background:var(--panel);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.6;box-shadow:0 10px 30px rgba(22,22,22,.12);z-index:5}
+.st-tip strong{font-weight:500}
+.st-tip .m{color:var(--ink-2)}
+
+.sec{margin-top:96px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head h2{margin:8px 0 0;font-size:30px;line-height:1.45;font-weight:500;letter-spacing:0.02em}
+.card{background:var(--panel);border-radius:28px;padding:12px 32px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th{text-align:left;font-size:16px;font-weight:400;color:var(--ink-2);padding:20px 16px 14px;border-bottom:1px solid var(--line)}
+th.r,td.r{text-align:right}
+td{padding:22px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.name{width:190px}
+td.name .n{font-weight:500}
+td.name .d{font-size:16px;color:var(--ink-2)}
+td.r{width:110px;white-space:nowrap}
+.score{display:inline-block;min-width:64px;text-align:center;padding:2px 12px;border-radius:999px;background:var(--well)}
+.score.low{background:var(--accent);color:var(--accent-ink)}
+td.act .f{font-weight:500}
+td.act .a{font-size:16px;line-height:1.7;color:var(--ink-2);max-width:560px}
+
+.gov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gov div{background:var(--panel);border-radius:24px;padding:24px 26px;display:flex;flex-direction:column;gap:8px;min-height:160px}
+.gov strong{font-weight:500}
+.gov span{font-size:16px;line-height:1.7;color:var(--ink-2)}
+.gov .dark{background:var(--ink)}.gov .dark strong{color:#fff}.gov .dark span{color:#CFCEC8}
+.note{margin:14px 0 0}
+.src{margin-top:64px;padding-top:20px;border-top:1px solid var(--line)}
+.foot{margin-top:28px;font-size:16px;color:var(--ink-2)}
+.foot summary{cursor:pointer;color:var(--ink)}
+.foot ul{margin:10px 0 0;padding-left:1.2em}
+
+
+.odo{display:inline-flex;height:1em;overflow:hidden;vertical-align:top}
+.odo .col{display:flex;flex-direction:column;transition:transform 1.6s var(--ease)}
+.odo .col span{height:1em;line-height:1em;display:block}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.chip{background:var(--panel);border-radius:24px;padding:22px 24px;border:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit;letter-spacing:inherit;display:flex;flex-direction:column;gap:8px}
+.chip:hover{background:#FBFAF7}
+.chip .k{font-size:15px;color:var(--ink-2);letter-spacing:.08em}
+.chip .s{font-family:"Inter",sans-serif;font-size:40px;line-height:1;letter-spacing:-.04em}
+.chip .sub{font-size:15px;color:var(--ink-2);letter-spacing:.06em}
+.chip.low{background:var(--accent)}
+.chip.low .k,.chip.low .sub{color:var(--accent-ink)}
+.chip .detail{display:none;flex-direction:column;gap:8px;max-width:680px}
+.chip.open{grid-column:span 4;flex-direction:row;align-items:flex-start;gap:48px;padding:32px;cursor:default}
+.chip.open .detail{display:flex}
+.chip .detail b{font-weight:500}
+.chip .detail p{margin:0;color:#3A3A35}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@media (max-width:860px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.chip.open{grid-column:span 2;flex-direction:column;gap:12px}}
+@media (max-width:1080px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){
+  .wrap{padding:32px 20px 64px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .story{display:block}
+  .sticky{top:0;height:52vh;min-height:380px;z-index:2;background:var(--ground);padding:8px 0}
+  .chs{padding:6vh 0 24vh}.ch{min-height:60vh}
+  .gov{grid-template-columns:1fr}
+}
+@media print{
+  html,body{background:#fff}
+  .sticky{display:none}.story{display:block}.chs{padding:0}
+  .ch{min-height:0;opacity:1;break-before:page;padding:24px 0}.ch>*{transform:none!important}
+  .print{display:block;height:520px;border:1px solid var(--line);border-radius:28px;position:relative}
+  .sec{break-before:page}
+}
+
+body{font-size:17px}
+.app{max-width:1320px;margin:0 auto;padding:16px 28px 0}
+.topbar{position:sticky;top:12px;z-index:10;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.topbar .mark{flex:none;height:38px;padding:0 8px 0 0;display:inline-flex;align-items:center;white-space:nowrap;color:var(--ink);font-family:Inter,sans-serif;font-weight:500;font-size:16px;letter-spacing:-.01em;text-decoration:none}
+.topbar .mark i{font-style:normal;color:var(--accent-strong)}
+.tabs{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;display:inline-flex;align-items:flex-start;height:38px;padding:0 11px;border-radius:10px;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--ink);text-decoration:none;transition:background .25s var(--ease),color .25s var(--ease),padding .5s var(--ease)}
+.tabs a .t{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:16px;line-height:38px;letter-spacing:.06em;transition:max-width .55s var(--ease),opacity .35s var(--ease),margin .55s var(--ease)}
+.tabs a sup{font-family:Inter,sans-serif;font-size:12px;line-height:1;letter-spacing:0;margin-top:9px;color:var(--ink-2);transition:color .25s}
+.tabs a:hover{background:#fff}
+.tabs a:hover .t{max-width:7em;opacity:.55;margin-right:5px}
+.tabs a.on{background:var(--ink);color:#fff;padding:0 14px}
+.tabs a.on .t{max-width:7em;opacity:1;margin-right:5px}
+.tabs a.on sup{color:var(--accent)}
+.tabs a:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+.topbar .meta{position:absolute;right:0;font-size:14px;color:var(--ink-2);letter-spacing:.06em;white-space:nowrap}
+.mainc{padding:20px 0 64px;min-width:0}
+.page{display:none}
+.page.on{display:block}
+@media (prefers-reduced-motion:no-preference){.page.on{animation:pagein .45s var(--ease)}@keyframes pagein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:8px 0 24px}
+.ph h1{margin:0;font-size:36px;line-height:1.3;font-weight:500;letter-spacing:.01em}
+.ph .sub{margin:6px 0 0;color:#3A3A35}
+.pill{background:var(--panel);border-radius:999px;padding:10px 18px;font-size:15px;color:var(--ink-2);letter-spacing:.04em}
+.viz{position:relative;height:460px;background:var(--panel);border-radius:28px;overflow:hidden}
+.viz.tall{height:600px}
+.viz svg{display:block;width:100%;font-family:var(--sans)}
+.viz .tick text{fill:var(--ink-2);font-size:14px;letter-spacing:.02em}
+.viz .tick line{stroke:var(--line)}
+.viz .domain{display:none}
+.viz .lbl{letter-spacing:.08em;font-feature-settings:"palt" 1}
+.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.ov .span2{grid-column:span 2}
+.focus-card{background:var(--accent);color:var(--accent-ink);border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:10px}
+.focus-card .label{color:var(--accent-ink)}
+.focus-card h2{margin:0;font-size:26px;font-weight:500;line-height:1.35}
+.focus-card h2 b,.focus-card .big b{font-weight:500}
+.focus-card .big{margin:0;font-family:Inter,sans-serif;font-size:64px;line-height:1;letter-spacing:-.04em}
+.focus-card p{margin:0}
+.focus-card .btn{margin-top:auto;align-self:flex-start}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.insight{background:var(--panel);border-radius:28px;padding:28px 30px;display:flex;flex-direction:column;gap:14px}
+.insight p{margin:0;color:#3A3A35}
+.insight b{font-weight:500;color:var(--ink)}
+.note{margin:16px 0 0}
+.src{margin-top:40px}
+
+.hero{position:relative;height:300px;border-radius:32px;background:#121014;overflow:hidden;margin:8px 0 16px;display:flex;align-items:flex-end}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,16,20,.92) 0%,rgba(18,16,20,.55) 38%,rgba(18,16,20,0) 70%);pointer-events:none}
+.hero-txt{position:relative;z-index:1;padding:40px 44px;color:#fff;max-width:560px}
+.hero-k{font-size:15px;letter-spacing:.1em;color:var(--accent)}
+.hero h1{margin:10px 0 8px;font-size:44px;line-height:1.25;font-weight:500;letter-spacing:.02em}
+.hero p{margin:0;color:#D9D6E2}
+@media (max-width:860px){.hero{height:240px}.hero-txt{padding:28px}.hero h1{font-size:32px}}
+
+.mq-strip{background:var(--ink);border-radius:24px;padding:22px 0;margin:-4px 0 16px;overflow:hidden}
+.mq-row{display:flex;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mq-track{display:flex;flex:none;align-items:center;gap:36px;padding-right:36px;animation:mq 42s linear infinite}
+.mq-row:hover .mq-track,.mq-row:focus-within .mq-track{animation-play-state:paused}
+.mq-item{display:inline-flex;align-items:flex-start;gap:6px;text-decoration:none;color:#fff;font-size:clamp(28px,3.4vw,44px);line-height:1.15;font-weight:500;letter-spacing:.02em;transition:color .25s var(--ease)}
+.mq-item.o{color:transparent;-webkit-text-stroke:1.2px #fff}
+.mq-item sup{font-family:Inter,sans-serif;font-size:15px;font-weight:400;letter-spacing:0;color:var(--accent);margin-top:6px;-webkit-text-stroke:0}
+.mq-item.low sup{color:#fff;background:var(--accent-strong);border-radius:999px;padding:1px 7px}
+.mq-item:hover,.mq-item:focus-visible{color:var(--accent);-webkit-text-stroke:0;outline:none}
+.mq-star{color:var(--accent);font-size:clamp(22px,2.6vw,34px);line-height:1}
+@keyframes mq{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.mq-track{animation:none}.mq-row{overflow-x:auto}}
+@media (max-width:1100px){.ov{grid-template-columns:1fr 1fr}.ov .span2{grid-column:span 2}.split{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .app{padding:10px 12px 0}
+  .topbar .meta{display:none}
+  .topbar{justify-content:flex-start}
+  .ov,.grid2{grid-template-columns:1fr}.ov .span2{grid-column:auto}
+  .viz,.viz.tall{height:460px}
+  .ph h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="mark" href="#overview" aria-label="TPI-ACE 總覽">TPI<i>.</i>ACE</a>
+    <nav class="tabs" aria-label="分頁">
+      <a href="#overview" data-tab="overview" aria-label="總覽"><span class="t">總覽</span><sup>1</sup></a>
+      <a href="#progress" data-tab="progress" aria-label="推動進度"><span class="t">推動進度</span><sup>2</sup></a>
+      <a href="#reach" data-tab="reach" aria-label="觸及與回饋"><span class="t">觸及與回饋</span><sup>3</sup></a>
+      <a href="#satisfaction" data-tab="satisfaction" aria-label="滿意度"><span class="t">滿意度</span><sup>4</sup></a>
+      <a href="#practicality" data-tab="practicality" aria-label="實用性"><span class="t">實用性</span><sup>5</sup></a>
+      <a href="#scorecard" data-tab="scorecard" aria-label="計分卡"><span class="t">計分卡</span><sup>6</sup></a>
+      <a href="#governance" data-tab="governance" aria-label="數據治理"><span class="t">數據治理</span><sup>7</sup></a>
+    </nav>
+    <span class="meta">作品展示　·　資料已去識別化</span>
+  </header>
+  <main class="mainc">
+
+<section class="page" id="p-overview" data-page="overview">
+  <header class="hero">
+    <canvas class="hero-bg" aria-hidden="true"></canvas>
+    <div class="hero-txt">
+      <span class="hero-k">金融業客戶 × TPI-ACE</span>
+      <h1>AI 培訓成效</h1>
+      <p>課程滿意度高，但進階課程需要更多課前準備。</p>
+    </div>
+  </header>
+  <nav class="mq-strip" aria-label="八堂課程，點選查看計分卡"><div class="mq-row" data-draw="marquee"></div></nav>
+  <section class="kpis" aria-label="核心指標">
+  <div class="kpi"><div class="kpi-top"><span class="label">課程推動進度</span></div><span class="v num"><span data-draw="v" data-source="kpi" data-field="progress_pct" data-row="0" data-fmt="pct1">—</span></span></div>
+  <div class="kpi"><div class="kpi-top"><span class="label">課程參與</span><span class="label">人次</span></div><span class="v num"><span data-draw="v" data-source="kpi" data-field="participants" data-row="0" data-fmt="int">—</span></span></div>
+  <div class="kpi"><div class="kpi-top"><span class="label">有效回覆</span><span class="label">人次</span></div><span class="v num"><span data-draw="v" data-source="kpi" data-field="responses_total" data-row="0" data-fmt="int">—</span></span></div>
+  <div class="kpi"><div class="kpi-top"><span class="label">整體滿意度</span><span class="label">/ 5</span></div><span class="v num"><span data-draw="v" data-source="kpi" data-field="overall_satisfaction" data-row="0" data-fmt="d2">—</span></span></div>
+  <div class="kpi"><div class="kpi-top"><span class="label">講師滿意度</span><span class="label">/ 5</span></div><span class="v num"><span data-draw="v" data-source="kpi" data-field="instructor_satisfaction" data-row="0" data-fmt="d2">—</span></span></div>
+  <div class="kpi hl"><div class="kpi-top"><span class="label">滿意以上比例</span></div><span class="v num"><span data-draw="v" data-source="kpi" data-field="satisfied_pct" data-row="0" data-fmt="pct1">—</span></span></div>
+</section>
+  <div class="ov">
+    <div class="viz span2" data-scene="0"></div>
+    <div class="viz" data-scene="1"></div>
+    <div class="viz span2" data-scene="4"></div>
+    <div class="focus-card">
+      <span class="label">優先調整</span>
+      <h2><b data-draw="v" data-source="lowest" data-field="key" data-row="0">—</b></h2>
+      <p class="big num"><b data-draw="v" data-source="lowest" data-field="satisfaction" data-row="0" data-fmt="d2">—</b></p>
+      <p><span data-draw="lowtext" data-field="focus">—</span></p>
+      <a class="btn" href="#scorecard">查看課程計分卡</a>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p-progress" data-page="progress">
+  <header class="ph"><div><h1>推動進度</h1><p class="sub">全年課程推進過七成，10 月起節奏加快。</p></div></header>
+  <div class="split"><div class="viz tall" data-scene="0"></div>
+  <aside class="insight"><span class="label">重點</span><p>規劃 <b data-draw="v" data-source="kpi" data-field="progress_total" data-row="0" data-fmt="int">—</b> 堂，已完成 <b data-draw="v" data-source="kpi" data-field="progress_done" data-row="0" data-fmt="int">—</b> 堂，共 <b data-draw="v" data-source="kpi" data-field="hours_done" data-row="0" data-fmt="h1">—</b> 授課時數，均已結案。</p><p>6 月沒有開課；7 月底到 9 月中密集開了 4 堂，10–11 月又開了 3 堂。</p></aside></div>
+</section>
+
+<section class="page" id="p-reach" data-page="reach">
+  <header class="ph"><div><h1>觸及與回饋</h1><p class="sub">每四位參與者，就有三位留下回饋。</p></div></header>
+  <div class="split"><div class="viz tall" data-scene="1"></div>
+  <aside class="insight"><span class="label">重點</span><p><b data-draw="v" data-source="kpi" data-field="participants" data-row="0" data-fmt="int">—</b> 人次參與、<b data-draw="v" data-source="kpi" data-field="responses_total" data-row="0" data-fmt="int">—</b> 人次有效回覆，回覆率 <b data-draw="v" data-source="reply_rate" data-field="rate" data-row="0" data-fmt="pct1">—</b>。</p><p>其中 M365 的 <b data-draw="v" data-source="kpi" data-field="responses_m365_est" data-row="0" data-fmt="int">—</b> 人次為估算值。以上皆為人次，未跨課去重。</p></aside></div>
+</section>
+
+<section class="page" id="p-satisfaction" data-page="satisfaction">
+  <header class="ph"><div><h1>滿意度</h1><p class="sub">一半學員給了滿分，但進階課的分數開始下滑。</p></div></header>
+  <div class="grid2"><div class="viz tall" data-scene="2"></div><div class="viz tall" data-scene="3"></div></div>
+  <aside class="insight"><span class="label">重點</span><p>5 分占 <b data-draw="v" data-source="sat_split" data-field="pct" data-where="seg=very" data-fmt="pct1">—</b>，加上 4 分共 <b data-draw="v" data-source="kpi" data-field="satisfied_pct" data-row="0" data-fmt="pct1">—</b>。10 月起的 Skill、Work、Workspace Agent 平均 <b data-draw="v" data-source="phase" data-field="satisfaction" data-where="phase=late" data-fmt="d2">—</b>，<span data-draw="cmpword">—</span>前五堂的 <b data-draw="v" data-source="phase" data-field="satisfaction" data-where="phase=early" data-fmt="d2">—</b>。</p></aside>
+</section>
+
+<section class="page" id="p-practicality" data-page="practicality">
+  <header class="ph"><div><h1>實用性</h1><p class="sub">越晚開的課，越往「需要加強」移動。</p></div></header>
+  <div class="split"><div class="viz tall" data-scene="4"></div>
+  <aside class="insight"><span class="label">重點</span><p>7 堂實用性平均 <b data-draw="v" data-source="kpi" data-field="practicality" data-row="0" data-fmt="d2">—</b>，每堂都低於滿意度。</p><p>前幾堂落在「又喜歡又實用」，10 月後往左下移；最低是 <b data-draw="v" data-source="prac_range" data-field="key" data-where="which=low">—</b>（<b data-draw="v" data-source="prac_range" data-field="practicality" data-where="which=low" data-fmt="d2">—</b>）。</p></aside></div>
+</section>
+
+<section class="page" id="p-scorecard" data-page="scorecard">
+  <header class="ph"><div><h1>課程計分卡</h1><p class="sub">點任一堂課，看診斷重點與後續行動。</p></div></header>
+  <div class="chips" data-draw="cards"></div>
+  <p class="label note">紫底表示滿意度低於整體平均；* 為估算值。</p>
+</section>
+
+<section class="page" id="p-governance" data-page="governance">
+  <header class="ph"><div><h1>數據治理</h1><p class="sub">下一步要補齊的資料。</p></div></header>
+  <div class="gov">
+    <div><strong>補齊 M365 原始問卷</strong><span>目前部分人次為估算值，補齊後可列入正式統計。</span></div>
+    <div><strong>補齊子公司分布</strong><span>10/22 與 11/12 兩場，補齊後可比較各子公司採納程度。</span></div>
+    <div class="dark"><strong>建立跨課去重員編追蹤</strong><span>把「人次」換算成實際觸及「人數」。</span></div>
+  </div>
+  <details class="foot" open>
+    <summary>指標定義</summary>
+    <ul>
+      <li>課程參與：各堂課當日最多在線人數加總（人次）。</li>
+      <li>有效回覆：未跨課去重；含 7 堂原始問卷與 M365 估算回覆。</li>
+      <li>滿意以上：7 堂原始問卷中給 4 或 5 分的比例。</li>
+      <li>實用性：工作相關性題項；M365 未收集此題。</li>
+    </ul>
+  </details>
+  <p class="label src">本頁為作品集展示版本：客戶名稱與人數已去識別化，數字為示意，不代表實際客戶資料。　·　設計與製作 Mandy Wei，TPI-ACE</p>
+</section>
+
+  </main>
+</div>
+<script>
+// ===== 資料：要更新數字就改這裡 =====
+const RAW = {
+  kpi: [{"period": "2026/05 – 2026/11", "as_of": "2026-11-17", "progress_done": 8, "progress_total": 11, "progress_pct": 72.7, "participants": 2232, "responses_total": 1664, "responses_raw": 1358, "responses_m365_est": 306, "raw_course_count": 7, "overall_satisfaction": 4.44, "instructor_satisfaction": 4.47, "satisfied_pct": 93.2, "very_satisfied_pct": 50.8, "practicality": 4.36, "hours_done": 8.0}],
+  courses: [
+  {
+    "key": "M365",
+    "seq": 1,
+    "title": "打造你的AI工作助理：ChatGPT x M365 效率整合術（M365 copilot）",
+    "date": "2026-05-20",
+    "responses": 306,
+    "estimated": true,
+    "satisfaction": 4.46,
+    "practicality": null,
+    "focus": "實作跟練與教材可用性",
+    "action": "提供可複製 Prompt Pack、放大示範畫面並放慢節奏，讓學員完成一項日常工作任務。"
+  },
+  {
+    "key": "GPTs",
+    "seq": 2,
+    "title": "GPTs 進階應用：把你的常用工作變成專屬助手",
+    "date": "2026-07-30",
+    "responses": 237,
+    "estimated": false,
+    "satisfaction": 4.52,
+    "practicality": 4.48,
+    "focus": "功能與權限落差",
+    "action": "課前確認模型、額度及 SharePoint 權限；以銀行職務案例分段演練，改善收音與會議麥克風管理。"
+  },
+  {
+    "key": "AI 簡報",
+    "seq": 3,
+    "title": "AI實戰簡報設計術",
+    "date": "2026-08-06",
+    "responses": 257,
+    "estimated": false,
+    "satisfaction": 4.46,
+    "practicality": 4.42,
+    "focus": "成品品質與修改",
+    "action": "沿用客戶簡報模板，提供分段提示詞及修改示範；加入版型一致性與內容檢核，並預留操作時間。"
+  },
+  {
+    "key": "數據分析",
+    "seq": 4,
+    "title": "ChatGPT 商業數據分析實戰",
+    "date": "2026-08-25",
+    "responses": 229,
+    "estimated": false,
+    "satisfaction": 4.44,
+    "practicality": 4.36,
+    "focus": "分析成果的正確性與應用",
+    "action": "加入原始數據核對、Dashboard 細節修改與分享案例；先確認子公司可用功能及資料串接方式。"
+  },
+  {
+    "key": "HTML",
+    "seq": 5,
+    "title": "用 ChatGPT 打造互動式工具（HTML）",
+    "date": "2026-09-16",
+    "responses": 206,
+    "estimated": false,
+    "satisfaction": 4.5,
+    "practicality": 4.34,
+    "focus": "初學者操作銜接",
+    "action": "拆開 JSON 轉換與 Excel 匯入步驟，提供慢速示範與回放；補充機敏資料、模型與管理員限制的判斷方式。"
+  },
+  {
+    "key": "Skill",
+    "seq": 6,
+    "title": "ChatGPT Skill 活用術",
+    "date": "2026-10-22",
+    "responses": 148,
+    "estimated": false,
+    "satisfaction": 4.41,
+    "practicality": 4.32,
+    "focus": "建立後的管理與共用",
+    "action": "統一附件編號、放大畫面並採逐步跟練；增加版本管理、驗收、常見錯誤與團隊分享演練。"
+  },
+  {
+    "key": "Work",
+    "seq": 7,
+    "title": "AI 連續技（Work）",
+    "date": "2026-10-22",
+    "responses": 136,
+    "estimated": false,
+    "satisfaction": 4.38,
+    "practicality": 4.28,
+    "focus": "Chat／Work 差異與使用門檻",
+    "action": "課前完成 App、專案與權限檢查；用同一金融任務對照兩者成果，再練習串接 Skill 完成可交付工作。"
+  },
+  {
+    "key": "Workspace Agent",
+    "seq": 8,
+    "title": "Workspace Agent實戰專班",
+    "date": "2026-11-12",
+    "responses": 145,
+    "estimated": false,
+    "satisfaction": 4.23,
+    "practicality": 4.2,
+    "focus": "工具選擇與權限落差",
+    "action": "以同一金融任務對照 Chat／Work／Skill／Agent；課前確認權限與額度，提供替代練習，預留實作時間並驗收成果。"
+  }
+],
+};
+
+// ===== 迷你資料層：計算欄位（calc）與繪圖（draw）=====
+(() => {
+  const calcs = {}, cache = {}, draws = {};
+  const run = (name) => {
+    const fn = draws[name];
+    if (!fn) return;
+    document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => fn(el));
+  };
+  window.dash = {
+    data(id) {
+      if (RAW[id]) return { status: 'ok', data: RAW[id] };
+      const c = calcs[id];
+      if (!c) return { status: 'missing', data: [] };
+      if (!(id in cache)) cache[id] = c.fn(...c.inputs.map((i) => window.dash.data(i).data));
+      return { status: 'ok', data: cache[id] };
+    },
+    calc(id, spec) { calcs[id] = spec; },
+    draw(name, fn) { if (fn) draws[name] = fn; run(name); },
+  };
+  let t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => Object.keys(draws).forEach(run), 150); });
+})();
+
+window.ACE = {
+  fmt: {
+    int: (v) => d3.format(',')(v),
+    d2: (v) => d3.format('.2f')(v),
+    pct1: (v) => d3.format('.1f')(v) + '%',
+    h1: (v) => d3.format('.1f')(v) + 'h',
+  },
+  row(src, el) {
+    const d = dash.data(src);
+    if (d.status !== 'ok') return { status: d.status };
+    const rows = Array.isArray(d.data) ? d.data : [];
+    let r;
+    if (el.dataset.where) {
+      const i = el.dataset.where.indexOf('=');
+      const k = decodeURIComponent(el.dataset.where.slice(0, i));
+      const v = decodeURIComponent(el.dataset.where.slice(i + 1));
+      r = rows.find((x) => String(x[k]) === v);
+    } else r = rows[+(el.dataset.row || 0)];
+    return { status: 'ok', row: r };
+  },
+  msg(el, text) {
+    const m = document.createElement('div');
+    m.className = 'st-msg';
+    m.textContent = text;
+    el.replaceChildren(m);
+  },
+};
+window.ACE_STEP = 0;
+
+dash.calc('sat_split', {
+  inputs: ['kpi'],
+  title: '滿意度分布（7 堂）',
+  description: '由滿意以上比例與非常滿意比例推得 5 分、4 分與 3 分以下的占比',
+  fn: (kpi) => {
+    const k = kpi[0];
+    const very = +k.very_satisfied_pct, sat = +k.satisfied_pct;
+    return [
+      { seg: 'very', label: '非常滿意（5 分）', pct: Math.round(very * 10) / 10 },
+      { seg: 'sat', label: '滿意（4 分）', pct: Math.round((sat - very) * 10) / 10 },
+      { seg: 'other', label: '3 分以下', pct: Math.round((100 - sat) * 10) / 10 },
+    ];
+  },
+});
+
+dash.calc('phase', {
+  inputs: ['courses'],
+  title: '前五堂 vs. 10 月後三堂平均滿意度',
+  description: '依開課順序，前 5 堂與第 6–8 堂（10 月起）滿意度的簡單平均',
+  fn: (courses) => {
+    const s = courses.slice().sort((a, b) => a.seq - b.seq);
+    const avg = (rs) => Math.round(d3.mean(rs, (r) => +r.satisfaction) * 100) / 100;
+    return [
+      { phase: 'early', label: '前五堂', satisfaction: avg(s.slice(0, 5)) },
+      { phase: 'late', label: '10 月後三堂', satisfaction: avg(s.slice(5)) },
+    ];
+  },
+});
+
+dash.calc('lowest', {
+  inputs: ['courses'],
+  title: '滿意度最低的課程',
+  description: '八堂課中滿意度最低的一堂',
+  fn: (courses) => {
+    const r = courses.slice().sort((a, b) => a.satisfaction - b.satisfaction)[0];
+    return [{ key: r.key, satisfaction: r.satisfaction }];
+  },
+});
+
+dash.calc('reply_rate', {
+  inputs: ['kpi'],
+  title: '回覆人次占參與人次比例',
+  description: '有效回覆人次除以課程參與人次（皆未去重）',
+  fn: (kpi) => [{ rate: Math.round(1000 * kpi[0].responses_total / kpi[0].participants) / 10 }],
+});
+
+dash.calc('prac_range', {
+  inputs: ['courses'],
+  title: '實用性最高與最低的課程',
+  description: '有實用性題項的 7 堂課中，實用性最高與最低的一堂',
+  fn: (courses) => {
+    const p = courses.filter((r) => r.practicality != null).sort((a, b) => b.practicality - a.practicality);
+    return [
+      { which: 'high', key: p[0].key, practicality: p[0].practicality },
+      { which: 'low', key: p[p.length - 1].key, practicality: p[p.length - 1].practicality },
+    ];
+  },
+});
+
+dash.draw('v', (el) => {
+  const res = ACE.row(el.dataset.source, el);
+  if (res.status === 'loading') { el.textContent = '—'; return; }
+  el.classList.remove('dash-skeleton');
+  if (res.status !== 'ok' || !res.row) { el.textContent = '—'; return; }
+  const v = res.row[el.dataset.field];
+  if (v == null || v === '') { el.textContent = '—'; return; }
+  const f = ACE.fmt[el.dataset.fmt];
+  el.textContent = f ? f(+v) : String(v);
+});
+
+dash.draw('cmpword', (el) => {
+  const p = dash.data('phase');
+  if (p.status !== 'ok') { el.textContent = '—'; return; }
+  const e = p.data.find((r) => r.phase === 'early'), l = p.data.find((r) => r.phase === 'late');
+  el.textContent = l.satisfaction < e.satisfaction ? '低於' : l.satisfaction > e.satisfaction ? '高於' : '持平於';
+});
+
+dash.draw('lowtext', (el) => {
+  const lo = dash.data('lowest'), c = dash.data('courses');
+  if (lo.status !== 'ok' || c.status !== 'ok') { el.textContent = '—'; return; }
+  const r = c.data.find((x) => x.key === lo.data[0].key);
+  el.textContent = r && r[el.dataset.field] ? r[el.dataset.field] : '—';
+});
+
+ACE.get = () => {
+  const ids = ['kpi', 'courses', 'sat_split', 'phase', 'lowest', 'reply_rate'];
+  const ds = ids.map((id) => dash.data(id));
+  if (ds.some((d) => d.status === 'error')) return { err: true };
+  if (ds.some((d) => d.status !== 'ok')) return null;
+  return {
+    k: ds[0].data[0], c: ds[1].data.slice().sort((a, b) => a.seq - b.seq),
+    sp: ds[2].data, ph: ds[3].data, lo: ds[4].data[0], rr: ds[5].data[0],
+  };
+};
+
+ACE.scene = (el, step, anim) => {
+  const D = ACE.get();
+  el.replaceChildren();
+  if (!D) return false;
+  if (D.err) { ACE.msg(el, '資料載入失敗。'); return false; }
+  const W = el.clientWidth || 760, H = Math.max(420, el.clientHeight || 560);
+  const narrow = W < 560;
+  const fmt = ACE.fmt;
+  const ease = d3.easeCubicOut;
+  const P = narrow ? 24 : 36;
+  const aria = ['課程推動進度', '從參與到滿意的人次漏斗', '滿意度與評分分布',
+    '各課程滿意度走勢與前後期平均', '各課程滿意度與實用性走勢', '標示滿意度最低的課程'][step];
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', aria).classed('enter', !!anim);
+  const defs = svg.append('defs');
+  const pat = defs.append('pattern').attr('id', 'h-accent').attr('width', 7).attr('height', 7)
+    .attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)');
+  pat.append('rect').attr('width', 7).attr('height', 7).style('fill', 'var(--accent-soft)');
+  pat.append('rect').attr('width', 2).attr('height', 7).style('fill', 'var(--accent-strong)');
+  const patg = defs.append('pattern').attr('id', 'h-gray').attr('width', 8).attr('height', 8)
+    .attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)');
+  patg.append('rect').attr('width', 8).attr('height', 8).style('fill', 'var(--well)');
+  patg.append('rect').attr('width', 1.2).attr('height', 8).style('fill', 'var(--hatch)');
+
+  const T = (sel, size, weight, fill) => sel.attr('font-size', size).attr('font-weight', weight || 400)
+    .style('fill', fill || 'var(--ink)');
+  const count = (sel, v, f, delay) => {
+    if (!anim) { sel.text(f(v)); return sel; }
+    sel.text(f(0)).transition().delay(delay || 0).duration(1100).ease(ease)
+      .tween('text', function () { const i = d3.interpolateNumber(0, v); return (t) => { this.textContent = f(i(t)); }; });
+    return sel;
+  };
+  const fade = (sel, delay) => { if (anim) sel.style('opacity', 0).transition().delay(delay || 0).duration(500).style('opacity', 1); return sel; };
+  const grow = (sel, attr, to, delay, dur) => {
+    if (anim) sel.attr(attr, 0).transition().delay(delay || 0).duration(dur || 900).ease(ease).attr(attr, to);
+    else sel.attr(attr, to);
+    return sel;
+  };
+
+  // shared header: label, big value, note on the right
+  const header = (label, v, f, note) => {
+    T(svg.append('text').attr('x', P).attr('y', P + 14).attr('class', 'lbl'), 15, 400, 'var(--ink-2)').text(label);
+    count(T(svg.append('text').attr('x', P).attr('y', P + 74), narrow ? 48 : 60, 400)
+      .style('letter-spacing', '-0.04em').style('font-variant-numeric', 'tabular-nums'), v, f);
+    if (note) T(svg.append('text').attr('x', W - P).attr('y', W < 460 ? P + 72 : P + 14).attr('text-anchor', 'end').attr('class', 'lbl'), 15, 400, 'var(--ink-2)').text(note);
+  };
+  const top = P + 120, bottom = H - P;
+
+  if (step === 0) {
+    const n = +D.k.progress_total, done = +D.k.progress_done;
+    header('課程推動進度', +D.k.progress_pct, fmt.pct1, `${done} / ${n} 堂`);
+    // segmented progress bar
+    const sg = 6, sw = (W - P * 2 - sg * (n - 1)) / n, sy = top + 4;
+    for (let i = 0; i < n; i++) {
+      const on = i < done;
+      const r = svg.append('rect').attr('x', P + i * (sw + sg)).attr('y', sy).attr('width', sw).attr('height', 12).attr('rx', 6)
+        .style('fill', on ? 'var(--well)' : 'url(#h-gray)').style('stroke', on ? 'none' : 'var(--hatch-line)').attr('stroke-width', 1);
+      if (on) { if (anim) r.transition().delay(150 + i * 90).duration(300).style('fill', 'var(--ink)'); else r.style('fill', 'var(--ink)'); }
+    }
+    // pace stats between bar and timeline (only when there is room)
+    if (H >= 560) {
+    const early = D.c.filter((d) => d.date < '2026-10-01').length, late = D.c.length - early;
+    [['5–9 月', early + ' 堂', '約每月 1 堂'], ['10–11 月', late + ' 堂', '兩個月 ' + late + ' 堂'], ['未開課', (n - done) + ' 堂', '全年規劃 ' + n + ' 堂']].forEach(([t, v, s], i) => {
+      const cw = (W - P * 2) / 3, x = P + i * cw, y0 = sy + 56;
+      svg.append('line').attr('x1', x).attr('x2', x + cw - 20).attr('y1', y0).attr('y2', y0).style('stroke', 'var(--line)').attr('stroke-width', 1.5);
+      T(svg.append('text').attr('x', x).attr('y', y0 + 28).attr('class', 'lbl'), 15, 400, 'var(--ink-2)').text(t);
+      fade(T(svg.append('text').attr('x', x).attr('y', y0 + 70), narrow ? 26 : 34, 400, i === 2 ? 'var(--ink-2)' : 'var(--ink)').style('letter-spacing', '-0.02em').text(v), 300 + i * 150);
+      if (!narrow) T(svg.append('text').attr('x', x).attr('y', y0 + 98).attr('class', 'lbl'), 14, 400, 'var(--ink-2)').text(s);
+    });
+    }
+    // timeline: courses above the axis, months below
+    const t0 = new Date(2026, 4, 1), t1 = new Date(2027, 0, 1);
+    const reserve = narrow ? 78 : 130;
+    const tx = d3.scaleTime().domain([t0, t1]).range([P, W - P - reserve]);
+    const ly = bottom - 44;
+    const axis = svg.append('line').attr('x1', P).attr('y1', ly).attr('y2', ly).style('stroke', 'var(--line)').attr('stroke-width', 2);
+    if (anim) axis.attr('x2', P).transition().duration(900).ease(ease).attr('x2', W - P); else axis.attr('x2', W - P);
+    d3.timeMonth.range(t0, t1).forEach((m) => {
+      const x = tx(m), mid = tx(d3.timeDay.offset(m, 15));
+      svg.append('line').attr('x1', x).attr('x2', x).attr('y1', ly - 4).attr('y2', ly + 4).style('stroke', 'var(--line)').attr('stroke-width', 2);
+      T(svg.append('text').attr('x', mid).attr('y', ly + 30).attr('text-anchor', 'middle').attr('class', 'lbl'), 14, 400, 'var(--ink-2)').text((m.getMonth() + 1) + '月');
+    });
+    const groups = d3.groups(D.c, (d) => d.date).map(([date, list]) => {
+      const [y, mo, da] = date.split('-').map(Number);
+      return { x: tx(new Date(y, mo - 1, da)), label: list.map((d) => d.key === 'Workspace Agent' ? 'Agent' : d.key).join(' · '), n: list.length };
+    });
+    const lanes = [], step = narrow ? 30 : 38;
+    groups.forEach((g, i) => {
+      const half = g.label.length * (narrow ? 4.5 : 5.2) + 10;
+      let lvl = 0;
+      while (lanes[lvl] != null && g.x - half < lanes[lvl]) lvl++;
+      lanes[lvl] = g.x + half;
+      const yLab = ly - 34 - lvl * step;
+      const delay = 400 + i * 170;
+      const lead = svg.append('line').attr('x1', g.x).attr('x2', g.x).attr('y1', ly - 10).attr('y2', yLab + 8)
+        .style('stroke', 'var(--line)').attr('stroke-width', 1.5);
+      const lab = T(svg.append('text').attr('x', g.x).attr('y', yLab).attr('text-anchor', 'middle'), 15, 400, 'var(--ink)').text(g.label);
+      const dots = d3.range(g.n).map((k) => svg.append('circle').attr('cx', g.x + (k - (g.n - 1) / 2) * 12).attr('cy', ly)
+        .style('fill', 'var(--ink)').style('stroke', 'var(--panel)').attr('stroke-width', 3));
+      if (anim) {
+        dots.forEach((dot) => dot.attr('r', 0).transition().delay(delay).duration(350).ease(d3.easeBackOut).attr('r', 8));
+        lead.style('opacity', 0).transition().delay(delay + 100).duration(300).style('opacity', 1);
+        lab.style('opacity', 0).transition().delay(delay + 150).duration(300).style('opacity', 1);
+      } else dots.forEach((dot) => dot.attr('r', 8));
+    });
+    // remaining sessions
+    const rx0 = W - P - reserve + (narrow ? 22 : 40);
+    for (let i = 0; i < n - done; i++) {
+      const c = svg.append('circle').attr('cx', rx0 + i * (narrow ? 16 : 26)).attr('cy', ly).attr('r', 8)
+        .style('fill', 'url(#h-gray)').style('stroke', 'var(--hatch-line)').attr('stroke-width', 1.5);
+      fade(c, 400 + done * 160 + i * 120);
+    }
+    fade(T(svg.append('text').attr('x', rx0 + (narrow ? 16 : 26)).attr('y', ly + 30).attr('text-anchor', 'middle').attr('class', 'lbl'), 15, 400, 'var(--ink-2)')
+      .text('未開課 ' + (n - done) + ' 堂'), 400 + done * 160 + 300);
+    return true;
+  }
+
+  if (step === 1) {
+    const reply = Math.round(+D.k.responses_total / +D.k.participants * 100);
+    const satN = Math.round(+D.k.responses_raw * +D.k.satisfied_pct / 100 / +D.k.participants * 100);
+    header(W < 520 ? '每 100 人次中的回覆' : '每 100 人次參與 · 留下有效回覆', reply, (v) => String(Math.round(v)), W < 520 ? '4 分以上 ' + satN : '其中 ' + satN + ' 人次給 4 分以上');
+    const legendH = 40, areaH = bottom - top - legendH, gap = narrow ? 5 : 7;
+    const cell = Math.min((W - P * 2 - gap * 9) / 10, (areaH - gap * 9) / 10);
+    const gx = P, gy = top;
+    for (let i = 0; i < 100; i++) {
+      const r = Math.floor(i / 10), c = i % 10;
+      const fill = i < satN ? 'var(--accent)' : i < reply ? 'var(--ink)' : 'var(--well)';
+      const sq = svg.append('rect').attr('x', gx + c * (cell + gap)).attr('y', gy + r * (cell + gap))
+        .attr('width', cell).attr('height', cell).attr('rx', Math.min(8, cell * 0.18)).style('fill', 'var(--well)');
+      if (anim) {
+        if (i < reply) sq.transition().delay(150 + i * 12).duration(220).style('fill', 'var(--ink)');
+        if (i < satN) sq.transition('h').delay(150 + reply * 12 + 200 + i * 10).duration(260).style('fill', 'var(--accent)');
+      } else sq.style('fill', fill);
+    }
+    const ly = gy + 10 * cell + 9 * gap + 30;
+    const compact = W < 520;
+    const items = [['var(--accent)', (compact ? '4 分以上 ' : '給 4 分以上　') + satN], ['var(--ink)', (compact ? '回覆 ' : '有效回覆　') + reply], ['var(--well)', '未回覆　' + (100 - reply)]];
+    (compact ? items.slice(0, 2) : items).forEach(([f, t], i) => {
+      const lx = P + i * (compact ? (W - P * 2) / 2 : 190);
+      svg.append('rect').attr('x', lx).attr('y', ly - 13).attr('width', 14).attr('height', 14).attr('rx', 4).style('fill', f).style('stroke', i === 2 ? 'var(--hatch-line)' : 'none');
+      T(svg.append('text').attr('x', lx + 22).attr('y', ly).attr('class', 'lbl'), 15, 400, 'var(--ink-2)').text(t);
+    });
+    return true;
+  }
+
+  if (step === 2) {
+    header('滿意以上 · 4–5 分', +D.k.satisfied_pct, fmt.pct1, '7 堂原始問卷');
+    const stats = [['整體滿意度', +D.k.overall_satisfaction], ['講師滿意度', +D.k.instructor_satisfaction]];
+    const colW = (W - P * 2) / 2;
+    stats.forEach(([t, v], i) => {
+      const x = P + i * colW;
+      svg.append('line').attr('x1', x).attr('x2', x + colW - 16).attr('y1', top).attr('y2', top).style('stroke', 'var(--line)').attr('stroke-width', 1.5);
+      T(svg.append('text').attr('x', x).attr('y', top + 30).attr('class', 'lbl'), 15, 400, 'var(--ink-2)').text(t);
+      count(T(svg.append('text').attr('x', x).attr('y', top + 76), 40, 400).style('letter-spacing', '-0.03em'), v, fmt.d2, 150 * i);
+      T(svg.append('text').attr('x', x + 96).attr('y', top + 76).attr('class', 'lbl'), 15, 400, 'var(--ink-2)').text('/ 5');
+    });
+    const by = top + 150, bh = Math.max(40, bottom - (top + 150) - 44), bw = W - P * 2;
+    T(svg.append('text').attr('x', P).attr('y', by - 16).attr('class', 'lbl'), 15, 400, 'var(--ink-2)').text('評分分布');
+    defs.append('clipPath').attr('id', 'cs').append('rect').attr('x', P).attr('y', by).attr('width', bw).attr('height', bh).attr('rx', 16);
+    svg.append('rect').attr('x', P).attr('y', by).attr('width', bw).attr('height', bh).attr('rx', 16).style('fill', 'url(#h-gray)');
+    const g = svg.append('g').attr('clip-path', 'url(#cs)');
+    const col = { very: 'var(--accent)', sat: 'var(--ink)', other: 'transparent' };
+    const name = { very: '5 分 非常滿意', sat: '4 分 滿意', other: '3 分以下' };
+    let x = P;
+    D.sp.forEach((r, i) => {
+      const w = bw * r.pct / 100;
+      grow(g.append('rect').attr('x', x).attr('y', by).attr('height', bh).style('fill', col[r.seg]), 'width', w, 200 + i * 450, 700);
+      const lx = r.seg === 'other' ? P + bw : x;
+      fade(T(svg.append('text').attr('x', lx).attr('y', by + bh + 28).attr('text-anchor', r.seg === 'other' ? 'end' : 'start').attr('class', 'lbl'), 15, 400, 'var(--ink-2)')
+        .text(r.seg === 'other' ? name[r.seg] + ' ' + fmt.pct1(r.pct) : name[r.seg]), 400 + i * 450);
+      if (r.seg !== 'other' && w > 90) fade(T(svg.append('text').attr('x', x + 18).attr('y', by + 40), narrow ? 24 : 30, 400, r.seg === 'very' ? 'var(--accent-ink)' : '#fff')
+        .style('letter-spacing', '-0.02em').text(fmt.pct1(r.pct)), 500 + i * 450);
+      x += w;
+    });
+    return true;
+  }
+
+  if (step >= 4) {
+    const QC = D.c.filter((d) => d.practicality != null);
+    const sAvg = +D.k.overall_satisfaction, pAvg = +D.k.practicality;
+    const lo = D.c.find((r) => r.key === D.lo.key);
+    if (step === 4) header('實用性平均 · 7 堂', pAvg, fmt.d2, '滿意度 ' + fmt.d2(sAvg));
+    else header(lo.key + ' 滿意度', lo.satisfaction, fmt.d2, '實用性 ' + fmt.d2(lo.practicality));
+    const L = P + 28, R = W - P, Tp = top + 10, B = bottom - 30;
+    const qx = d3.scaleLinear().domain([4.15, 4.6]).range([L, R]);
+    const qy = d3.scaleLinear().domain([4.15, 4.55]).range([B, Tp]);
+    svg.append('rect').attr('x', qx(sAvg)).attr('y', Tp).attr('width', R - qx(sAvg)).attr('height', qy(pAvg) - Tp).attr('rx', 16).style('fill', 'var(--accent-soft)');
+    svg.append('line').attr('x1', qx(sAvg)).attr('x2', qx(sAvg)).attr('y1', Tp).attr('y2', B).style('stroke', 'var(--line)').attr('stroke-width', 1.5);
+    svg.append('line').attr('x1', L).attr('x2', R).attr('y1', qy(pAvg)).attr('y2', qy(pAvg)).style('stroke', 'var(--line)').attr('stroke-width', 1.5);
+    T(svg.append('text').attr('x', R - 12).attr('y', Tp + 26).attr('text-anchor', 'end'), 15, 400, 'var(--accent-ink2)').text('又喜歡又實用');
+    T(svg.append('text').attr('x', L + 4).attr('y', B - 10), 15, 400, 'var(--ink-2)').text('需要加強');
+    T(svg.append('text').attr('x', R).attr('y', B + 26).attr('text-anchor', 'end'), 15, 400, 'var(--ink-2)').text('滿意度 →');
+    T(svg.append('text').attr('x', P).attr('y', Tp + 4), 15, 400, 'var(--ink-2)').text('↑ 實用性');
+    const path = svg.append('path').datum(QC).attr('d', d3.line().x((d) => qx(d.satisfaction)).y((d) => qy(d.practicality)))
+      .style('fill', 'none').style('stroke', 'var(--accent-strong)').attr('stroke-width', 2).attr('stroke-dasharray', '4 6')
+      .attr('opacity', step === 5 ? 0.35 : 1);
+    if (anim && step === 4) {
+      const len = path.node().getTotalLength();
+      const mask = defs.append('mask').attr('id', 'qm');
+      const mp = mask.append('path').datum(QC).attr('d', path.attr('d')).style('fill', 'none').style('stroke', '#fff').attr('stroke-width', 6)
+        .attr('stroke-dasharray', `${len} ${len}`).attr('stroke-dashoffset', len);
+      path.attr('mask', 'url(#qm)');
+      mp.transition().delay(300).duration(1800).ease(d3.easeCubicInOut).attr('stroke-dashoffset', 0);
+    }
+    QC.forEach((d, i) => {
+      const hl = step === 5 && d.key === lo.key;
+      const dim = step === 5 && !hl;
+      const cx = qx(d.satisfaction), cy = qy(d.practicality);
+      if (hl) {
+        const halo = svg.append('circle').attr('cx', cx).attr('cy', cy).style('fill', 'var(--accent)').attr('opacity', 0.6);
+        if (anim) halo.attr('r', 0).transition().duration(700).ease(ease).attr('r', 28); else halo.attr('r', 28);
+      }
+      const dot = svg.append('circle').attr('cx', cx).attr('cy', cy)
+        .style('fill', d.satisfaction < sAvg ? 'var(--accent-strong)' : 'var(--ink)').attr('opacity', dim ? 0.25 : 1);
+      const r = hl ? 9 : 7;
+      if (anim && step === 4) dot.attr('r', 0).transition().delay(300 + i * 1800 / Math.max(1, QC.length - 1)).duration(350).ease(d3.easeBackOut).attr('r', r);
+      else dot.attr('r', r);
+      const lab = T(svg.append('text').attr('x', cx + 14).attr('y', cy + 5), 15, hl ? 500 : 400, 'var(--ink)')
+        .attr('opacity', dim ? 0.3 : 1).text(d.key === 'Workspace Agent' ? 'Agent' : d.key);
+      if (anim && step === 4) lab.style('opacity', 0).transition().delay(450 + i * 1800 / Math.max(1, QC.length - 1)).duration(300).style('opacity', 1);
+    });
+    return true;
+  }
+
+  // steps 3–5: line chart
+  const lo = D.c.find((r) => r.key === D.lo.key);
+  const e = D.ph.find((r) => r.phase === 'early'), l = D.ph.find((r) => r.phase === 'late');
+  if (step === 3) header('10 月後三堂平均滿意度', l.satisfaction, fmt.d2, '前五堂 ' + fmt.d2(e.satisfaction));
+  if (step === 4) header('實用性平均 · 7 堂', +D.k.practicality, fmt.d2, '滿意度 ' + fmt.d2(D.k.overall_satisfaction));
+  if (step === 5) header(lo.key + ' 滿意度', lo.satisfaction, fmt.d2, '八堂最低');
+  const m = { top: top + 8, right: P + 8, bottom: narrow ? 70 : 58, left: P + 34 };
+  const x = d3.scalePoint().domain(D.c.map((d) => d.key)).range([m.left + 16, W - m.right - 16]);
+  const y = d3.scaleLinear().domain([4.1, 4.6]).range([H - m.bottom, m.top]);
+  svg.append('g').attr('transform', `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')).tickSize(-(W - m.left - m.right)).tickPadding(10));
+  const xa = svg.append('g').attr('transform', `translate(0,${H - m.bottom + 24})`);
+  D.c.forEach((d) => {
+    const hl = step === 5 && d.key === D.lo.key;
+    const SHORT = { 'AI 簡報': '簡報', '數據分析': '數據', 'Workspace Agent': 'Agent' };
+    const label = W < 420 ? String(d.seq) : (narrow ? (SHORT[d.key] || d.key) : (d.key === 'Workspace Agent' ? 'Agent' : d.key));
+    T(xa.append('text').attr('x', x(d.key)).attr('text-anchor', 'middle'), 15, hl ? 500 : 400, hl ? 'var(--accent-ink2)' : 'var(--ink-2)').text(label);
+  });
+  const line = (f) => d3.line().defined((d) => d[f] != null).x((d) => x(d.key)).y((d) => y(d[f]));
+  const series = step === 3 ? [['satisfaction', 'var(--ink)', 1]] :
+    step === 4 ? [['satisfaction', 'var(--ink)', 0.18], ['practicality', 'var(--accent-strong)', 1]] :
+      [['satisfaction', 'var(--ink)', 0.18], ['practicality', 'var(--accent-strong)', 0.25]];
+  series.forEach(([f, col, op]) => {
+    const pts = D.c.filter((d) => d[f] != null);
+    const p = svg.append('path').datum(D.c).attr('d', line(f)).style('fill', 'none').style('stroke', col)
+      .attr('stroke-width', op === 1 ? 2.5 : 2).attr('stroke-linejoin', 'round').attr('opacity', op);
+    if (anim && op === 1) {
+      const L = p.node().getTotalLength();
+      p.attr('stroke-dasharray', `${L} ${L}`).attr('stroke-dashoffset', L).transition().duration(1200).ease(d3.easeCubicInOut)
+        .attr('stroke-dashoffset', 0).on('end', function () { d3.select(this).attr('stroke-dasharray', null); });
+    }
+    const n = pts.length;
+    const dots = svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (d) => x(d.key)).attr('cy', (d) => y(d[f]))
+      .style('fill', op === 1 ? 'var(--panel)' : col).style('stroke', col).attr('stroke-width', 2).attr('opacity', op);
+    if (anim && op === 1) dots.attr('r', 0).transition().delay((d, i) => 1200 * i / Math.max(1, n - 1)).duration(300).attr('r', 5);
+    else dots.attr('r', op === 1 ? 5 : 3.5);
+    if (op === 1 && !narrow) {
+      const lab = svg.append('g').selectAll('text').data(pts).join('text').attr('x', (d) => x(d.key)).attr('y', (d) => y(d[f]) - 14)
+        .attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', 500).style('fill', col)
+        .style('font-variant-numeric', 'tabular-nums').text((d) => fmt.d2(d[f]));
+      if (anim) lab.style('opacity', 0).transition().delay((d, i) => 150 + 1200 * i / Math.max(1, n - 1)).duration(300).style('opacity', 1);
+    }
+  });
+  if (step === 3) {
+    [[0, 4, e.satisfaction], [5, D.c.length - 1, l.satisfaction]].forEach(([a, b, v], i) => {
+      const x1 = x(D.c[a].key) - 14, x2 = x(D.c[b].key) + 14;
+      const ln = svg.append('line').attr('x1', x1).attr('y1', y(v)).attr('y2', y(v))
+        .style('stroke', 'var(--accent-strong)').attr('stroke-width', 2).attr('stroke-dasharray', '5 5');
+      if (anim) ln.attr('x2', x1).transition().delay(1300 + i * 300).duration(600).ease(ease).attr('x2', x2); else ln.attr('x2', x2);
+    });
+  }
+  if (step === 5 && lo) {
+    const cx = x(lo.key), cy = y(lo.satisfaction);
+    const halo = svg.append('circle').attr('cx', cx).attr('cy', cy).style('fill', 'var(--accent)').attr('opacity', 0.55);
+    const dot = svg.append('circle').attr('cx', cx).attr('cy', cy).style('fill', 'var(--ink)');
+    if (anim) {
+      halo.attr('r', 0).transition().duration(700).ease(ease).attr('r', 22);
+      dot.attr('r', 0).transition().delay(150).duration(400).attr('r', 6);
+    } else { halo.attr('r', 22); dot.attr('r', 6); }
+  }
+  const tip = document.createElement('div');
+  tip.className = 'st-tip';
+  tip.hidden = true;
+  const sw = D.c.length > 1 ? x.step() : W;
+  svg.append('g').selectAll('rect').data(D.c).join('rect').attr('x', (d) => x(d.key) - sw / 2).attr('width', sw)
+    .attr('y', m.top).attr('height', H - m.top - m.bottom).style('fill', 'transparent')
+    .on('pointermove', (ev, d) => {
+      tip.replaceChildren();
+      [d.key, d.date.replaceAll('-', '/'), '滿意度 ' + fmt.d2(d.satisfaction) + '　實用性 ' + (d.practicality == null ? '—' : fmt.d2(d.practicality))]
+        .forEach((t, i) => { const n = document.createElement(i === 0 ? 'strong' : 'div'); if (i) n.className = 'm'; n.textContent = t; tip.appendChild(n); });
+      tip.hidden = false;
+      const box = el.getBoundingClientRect();
+      let tx = ev.clientX - box.left + 14, ty = ev.clientY - box.top + 14;
+      if (tx + tip.offsetWidth > box.width) tx = Math.max(0, ev.clientX - box.left - tip.offsetWidth - 14);
+      if (ty + tip.offsetHeight > box.height) ty = Math.max(0, box.height - tip.offsetHeight);
+      tip.style.left = tx + 'px';
+      tip.style.top = ty + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; });
+  el.appendChild(tip);
+  return true;
+};
+
+
+
+dash.draw('cards', (box) => {
+  const c = dash.data('courses'), k = dash.data('kpi');
+  box.replaceChildren();
+  if (c.status !== 'ok') return;
+  const avg = k.status === 'ok' ? +k.data[0].overall_satisfaction : null;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  c.data.slice().sort((a, b) => a.seq - b.seq).forEach((d, i) => {
+    const b = el('button', 'chip' + (avg != null && d.satisfaction < avg ? ' low' : ''));
+    b.type = 'button';
+    b.style.viewTransitionName = 'chip' + i;
+    const head = el('div');
+    head.append(el('div', 'k', d.key), el('div', 's', ACE.fmt.d2(d.satisfaction)),
+      el('div', 'sub', '實用性 ' + (d.practicality == null ? '—' : ACE.fmt.d2(d.practicality))));
+    const det = el('div', 'detail');
+    det.append(el('b', '', d.focus), el('p', '', d.action || ''),
+      el('span', 'sub', d.date.replaceAll('-', '/') + '　·　回覆 ' + ACE.fmt.int(d.responses) + (d.estimated ? '*' : '') + ' 人次'));
+    b.append(head, det);
+    b.addEventListener('click', () => {
+      const go = () => box.querySelectorAll('.chip').forEach((x) => x.classList.toggle('open', x === b && !b.classList.contains('open')));
+      if (document.startViewTransition && !reduce) document.startViewTransition(go); else go();
+    });
+    box.appendChild(b);
+  });
+});
+
+/* KPI number roll-in */
+(() => {
+  const strip = document.querySelector('.kpis');
+  if (!strip || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const roll = () => {
+    strip.querySelectorAll('.kpi .v [data-draw]').forEach((n, k) => {
+      const text = n.textContent;
+      if (!/\d/.test(text)) return;
+      const wrap = document.createElement('span');
+      wrap.className = 'odo';
+      wrap.setAttribute('aria-label', text);
+      const cols = [];
+      [...text].forEach((ch) => {
+        if (!/\d/.test(ch)) { const s = document.createElement('span'); s.textContent = ch; wrap.appendChild(s); return; }
+        const col = document.createElement('span');
+        col.className = 'col';
+        for (let r = 0; r < 3; r++) for (let d = 0; d < 10; d++) { const s = document.createElement('span'); s.textContent = d; col.appendChild(s); }
+        col.dataset.t = 20 + +ch;
+        wrap.appendChild(col);
+        cols.push(col);
+      });
+      n.replaceChildren(wrap);
+      requestAnimationFrame(() => requestAnimationFrame(() => cols.forEach((col, i) => {
+        col.style.transitionDelay = (k * 0.1 + i * 0.07) + 's';
+        col.style.transform = `translateY(-${col.dataset.t}em)`;
+      })));
+    });
+  };
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(roll, 200); } }, { threshold: 0.5 });
+  io.observe(strip);
+})();
+
+
+/* hero: flowing lilac data-waves */
+(() => {
+  const cv = document.querySelector('.hero-bg');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w = 0, h = 0, dpr = 1, raf = 0, visible = true, t0 = performance.now();
+  const LINES = 34;
+  const size = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  const frame = (now) => {
+    const t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, w, h);
+    const glow = ctx.createRadialGradient(w * 0.78, h * 0.45, 0, w * 0.78, h * 0.45, Math.max(w, h) * 0.55);
+    glow.addColorStop(0, 'rgba(142,111,240,0.35)');
+    glow.addColorStop(1, 'rgba(18,16,20,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < LINES; i++) {
+      const k = i / (LINES - 1);
+      const base = h * (0.12 + k * 0.82);
+      const amp = h * (0.06 + 0.10 * Math.sin(k * Math.PI));
+      const grad = ctx.createLinearGradient(w * 0.25, 0, w, 0);
+      const a = 0.14 + 0.72 * Math.pow(Math.sin(k * Math.PI), 2);
+      grad.addColorStop(0, 'rgba(199,179,255,0)');
+      grad.addColorStop(0.45, `rgba(199,179,255,${a * 0.7})`);
+      grad.addColorStop(1, `rgba(222,210,255,${a})`);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = i % 6 === 0 ? 1.6 : 0.9;
+      ctx.beginPath();
+      for (let x = w * 0.2; x <= w + 8; x += 8) {
+        const u = x / w;
+        const y = base
+          + Math.sin(u * 5.2 + t * 0.55 + k * 4.0) * amp
+          + Math.sin(u * 11.0 - t * 0.35 + k * 9.0) * amp * 0.35
+          + Math.sin(u * 2.1 + t * 0.20) * h * 0.05;
+        x === w * 0.2 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    for (let j = 0; j < 14; j++) {
+      const u = ((j * 0.137 + t * 0.03 * (1 + (j % 3) * 0.4)) % 1);
+      const x = w * (0.35 + u * 0.65);
+      const kk = (j * 0.29) % 1;
+      const y = h * (0.15 + kk * 0.75) + Math.sin(u * 5.2 + t * 0.55 + kk * 4) * h * 0.08;
+      ctx.fillStyle = j % 4 === 0 ? 'rgba(255,255,255,0.9)' : 'rgba(199,179,255,0.85)';
+      ctx.beginPath(); ctx.arc(x, y, j % 4 === 0 ? 2.4 : 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!still && visible) raf = requestAnimationFrame(frame);
+  };
+  const start = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
+  size(); start();
+  window.addEventListener('resize', () => { size(); if (still) start(); });
+  window.addEventListener('ace:overview', () => { size(); start(); });
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) start(); }).observe(cv);
+})();
+
+/* course marquee */
+dash.draw('marquee', (row) => {
+  const c = dash.data('courses'), k = dash.data('kpi');
+  row.replaceChildren();
+  if (c.status !== 'ok') return;
+  const avg = k.status === 'ok' ? +k.data[0].overall_satisfaction : null;
+  const list = c.data.slice().sort((a, b) => a.seq - b.seq);
+  for (let copy = 0; copy < 2; copy++) {
+    const track = document.createElement('div');
+    track.className = 'mq-track';
+    if (copy) track.setAttribute('aria-hidden', 'true');
+    list.forEach((d, i) => {
+      const a = document.createElement('a');
+      a.className = 'mq-item' + (/^[\x20-\x7E]+$/.test(d.key) ? ' o' : '') + (avg != null && d.satisfaction < avg ? ' low' : '');
+      a.href = '#scorecard';
+      a.dataset.key = d.key;
+      if (copy) a.tabIndex = -1;
+      a.textContent = d.key;
+      const s = document.createElement('sup');
+      s.textContent = ACE.fmt.d2(d.satisfaction);
+      a.appendChild(s);
+      a.addEventListener('click', () => { window.ACE_OPEN = d.key; });
+      const star = document.createElement('span');
+      star.className = 'mq-star';
+      star.setAttribute('aria-hidden', 'true');
+      star.textContent = '✳';
+      track.append(a, star);
+    });
+    row.appendChild(track);
+  }
+});
+window.addEventListener('hashchange', () => {
+  if (location.hash !== '#scorecard' || !window.ACE_OPEN) return;
+  const key = window.ACE_OPEN; window.ACE_OPEN = null;
+  setTimeout(() => {
+    const chip = [...document.querySelectorAll('.chips .chip')].find((x) => x.querySelector('.k') && x.querySelector('.k').textContent === key);
+    if (chip && !chip.classList.contains('open')) chip.click();
+  }, 450);
+});
+
+/* tabs */
+(() => {
+  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const links = [...document.querySelectorAll('.tabs a')];
+  const moveInd = () => { const a = links.find((x) => x.classList.contains('on')); if (a) setTimeout(() => a.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: motion ? 'smooth' : 'auto' }), 560); };
+  const pages = [...document.querySelectorAll('.page')];
+  const paint = (page, anim) => page.querySelectorAll('[data-scene]').forEach((el) => ACE.scene(el, +el.dataset.scene, anim));
+  let current = null;
+  const show = (id, anim) => {
+    if (!pages.some((p) => p.dataset.page === id)) id = 'overview';
+    current = id;
+    links.forEach((a) => { const on = a.dataset.tab === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    moveInd();
+    pages.forEach((p) => p.classList.toggle('on', p.dataset.page === id));
+    const page = pages.find((p) => p.dataset.page === id);
+    requestAnimationFrame(() => paint(page, anim && motion));
+    if (id === 'overview') window.dispatchEvent(new Event('ace:overview'));
+  };
+  window.addEventListener('hashchange', () => { show(location.hash.slice(1), true); window.scrollTo({ top: 0 }); });
+  let t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const p = pages.find((x) => x.dataset.page === current); if (p) paint(p, false); moveInd(); }, 160); });
+  show(location.hash.slice(1) || 'overview', true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
+})();
+
+</script>
+</body>
+</html>

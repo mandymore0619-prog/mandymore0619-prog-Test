@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台灣 AI 生態系訊號週報｜2026/11/02–11/08</title>
+  <!-- Mammoth.js 用於前端直接解析 .docx -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f7f7f5;
+      --text: #141413;
+      --text-2: #52524e;
+      --text-3: #8c8c85;
+      --line: #e4e4e0;
+      --line-dark: #141413;
+      --hl: #0f766e;         /* 重點字專用深綠 */
+      --hl-bg: #f0fdfa;
+      --strong: #b91c1c;
+      --strong-bg: #fef2f2;
+      --mid: #1d4ed8;
+      --mid-bg: #eff6ff;
+      --weak: #52524e;
+      --weak-bg: #f4f4f2;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hl {
+      color: var(--hl);
+      font-weight: 600;
+    }
+
+    /* Editorial Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .masthead {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .masthead span {
+      font-weight: 400;
+      color: var(--text-3);
+      margin-left: 10px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-links a:hover {
+      background: var(--bg-alt);
+      color: var(--text);
+    }
+
+    /* Upload Button */
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--hl);
+      color: #ffffff;
+      border: 1px solid var(--hl);
+      border-radius: 5px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .upload-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .upload-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    #docx-input {
+      display: none;
+    }
+
+    /* Loaded Status Banner */
+    .status-bar {
+      display: none;
+      background: var(--hl-bg);
+      border-bottom: 1px solid #ccebe6;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .status-bar.visible {
+      display: block;
+    }
+
+    .status-bar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 9px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      background: var(--hl);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      letter-spacing: 0.03em;
+    }
+
+    .status-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      appearance: none;
+      background: #ffffff;
+      border: 1px solid #c9d5d2;
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .mini-btn:hover {
+      background: var(--bg-alt);
+      border-color: var(--text-3);
+    }
+
+    /* Drag & Drop Overlay */
+    #drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 118, 110, 0.12);
+      backdrop-filter: blur(3px);
+      border: 3px dashed var(--hl);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #drop-overlay.active {
+      display: flex;
+    }
+
+    .drop-card {
+      background: #ffffff;
+      padding: 28px 40px;
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+      text-align: center;
+      border: 1px solid var(--line);
+    }
+
+    .drop-card strong {
+      display: block;
+      font-size: 18px;
+      color: var(--hl);
+      margin-bottom: 4px;
+    }
+
+    .drop-card span {
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 56px 28px 96px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding-bottom: 40px;
+      border-bottom: 2px solid var(--line-dark);
+      margin-bottom: 56px;
+    }
+
+    .hero-kicker {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-bottom: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-title {
+      margin: 0 0 20px 0;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .hero-title { font-size: 32px; }
+    }
+
+    .hero-lead {
+      margin: 0 0 40px 0;
+      font-size: 17px;
+      line-height: 1.75;
+      color: var(--text-2);
+      max-width: 780px;
+    }
+
+    /* Typographic Stat Strip */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 24px;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 820px) { .stat-strip { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 480px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat-num {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-num small {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-3);
+      margin-left: 2px;
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+
+    .stat-footnote {
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+
+    /* Section Headings */
+    .section {
+      margin-bottom: 68px;
+    }
+
+    .section.hidden {
+      display: none;
+    }
+
+    .section-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 28px 0;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line-dark);
+    }
+
+    /* Top 3 Takeaways */
+    .takeaways {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+    }
+
+    @media (max-width: 860px) {
+      .takeaways { grid-template-columns: 1fr; gap: 32px; }
+    }
+
+    .takeaway-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .takeaway-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-3);
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .takeaway-col h3 {
+      margin: 0 0 14px 0;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .takeaway-list {
+      margin: 0 0 18px 0;
+      padding-left: 18px;
+      color: var(--text-2);
+      font-size: 14.5px;
+    }
+
+    .takeaway-list li { margin-bottom: 8px; }
+
+    .takeaway-note {
+      font-size: 13.5px;
+      color: var(--text);
+      padding-left: 14px;
+      border-left: 2px solid var(--hl);
+      line-height: 1.6;
+    }
+
+    /* Trends */
+    .trends-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 48px;
+      row-gap: 32px;
+    }
+
+    @media (max-width: 768px) { .trends-grid { grid-template-columns: 1fr; } }
+
+    .trend-item {
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .trend-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .trend-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .trend-stat {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--hl);
+      white-space: nowrap;
+    }
+
+    .trend-body {
+      font-size: 14.5px;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+
+    .trend-imply {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    /* Big Tech Updates */
+    .vendors-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 44px;
+      row-gap: 32px;
+    }
+
+    @media (max-width: 768px) { .vendors-grid { grid-template-columns: 1fr; } }
+
+    .vendor-block {
+      border-top: 2px solid var(--line);
+      padding-top: 16px;
+    }
+
+    .vendor-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .vendor-tag {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-3);
+    }
+
+    .vendor-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+
+    .vendor-list li {
+      margin-bottom: 10px;
+    }
+
+    .vendor-list li strong {
+      color: var(--text);
+    }
+
+    /* Interactive Index Controls */
+    .index-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--bg-alt);
+      border: 1px solid var(--line);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .index-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 7px 14px;
+      border-radius: 5px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .tab-btn:hover {
+      border-color: #b5b5ae;
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .index-filters {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      border: 1px solid #d4d4ce;
+      border-radius: 5px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+      width: 190px;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px rgba(20, 20, 19, 0.08);
+    }
+
+    .str-filters {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid #d4d4ce;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .str-btn {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .str-btn:last-child { border-right: none; }
+
+    .str-btn:hover {
+      background: var(--bg-alt);
+      color: var(--text);
+    }
+
+    .str-btn.active[data-str="all"] { background: var(--text); color: #ffffff; }
+    .str-btn.active[data-str="strong"] { background: var(--strong-bg); color: var(--strong); }
+    .str-btn.active[data-str="mid"] { background: var(--mid-bg); color: var(--mid); }
+    .str-btn.active[data-str="weak"] { background: var(--weak-bg); color: var(--text); }
+
+    .sig-row {
+      padding: 20px 8px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 150px 1fr 290px;
+      gap: 28px;
+      align-items: start;
+      transition: background 0.12s;
+    }
+
+    .sig-row:hover { background: #fafaf8; }
+
+    @media (max-width: 860px) {
+      .sig-row { grid-template-columns: 1fr; gap: 8px; }
+    }
+
+    .sig-meta {
+      font-size: 13px;
+      color: var(--text-3);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sig-org {
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .sig-level {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .sig-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .sig-desc {
+      font-size: 14px;
+      color: var(--text-2);
+    }
+
+    .sig-advice {
+      font-size: 13.5px;
+      color: var(--text-2);
+      background: var(--bg-alt);
+      padding: 12px 14px;
+    }
+
+    /* Radar Directory */
+    .radar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 32px;
+      row-gap: 28px;
+    }
+
+    @media (max-width: 860px) { .radar-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .radar-grid { grid-template-columns: 1fr; } }
+
+    .radar-item {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .radar-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+    .radar-role { font-size: 12.5px; color: var(--hl); font-weight: 600; margin-bottom: 8px; }
+    .radar-bio { font-size: 13.5px; color: var(--text-2); margin: 0 0 8px 0; }
+    .radar-next { font-size: 13px; color: var(--text); }
+
+    /* Bottom Two Columns */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 48px;
+    }
+
+    @media (max-width: 820px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .sub-heading {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 8px;
+      margin: 0 -8px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      font-size: 14px;
+      border-radius: 4px;
+      transition: background 0.12s;
+    }
+
+    .todo-item:hover { background: var(--bg-alt); }
+    .todo-item input { margin-top: 4px; accent-color: var(--hl); cursor: pointer; width: 15px; height: 15px; }
+    .todo-item.done span { text-decoration: line-through; color: var(--text-3); }
+
+    .watch-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+
+    .watch-list li { margin-bottom: 12px; }
+
+    /* Subtle Citation */
+    .cite {
+      font-size: 11px;
+      color: var(--text-3);
+      cursor: pointer;
+      vertical-align: super;
+      margin: 0 1px;
+      padding: 0 2px;
+      border-radius: 2px;
+      text-decoration: none;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .cite:hover {
+      background: var(--bg-alt);
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    /* Toast */
+    #cite-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      max-width: 380px;
+      background: var(--text);
+      color: #ffffff;
+      padding: 14px 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+      display: none;
+      z-index: 200;
+    }
+
+    #cite-toast a { color: #d4d4d0; word-break: break-all; }
+    #cite-toast .close-btn { float: right; cursor: pointer; color: #a1a19a; margin-left: 12px; }
+
+    /* Raw Word Modal */
+    #raw-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 19, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    #raw-modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 900px;
+      max-height: 85vh;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-3);
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 24px 28px;
+      overflow-y: auto;
+      font-size: 14.5px;
+      color: var(--text-2);
+    }
+
+    .modal-body h1, .modal-body h2, .modal-body h3 { color: var(--text); margin-top: 22px; }
+    .modal-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 13.5px;
+      display: block;
+      overflow-x: auto;
+    }
+    .modal-body th, .modal-body td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .modal-body th { background: var(--bg-alt); color: var(--text); font-weight: 600; }
+    .modal-body tr:nth-child(even) td { background: #fafaf8; }
+
+    @media print {
+      .topbar, .status-bar, .index-controls, #cite-toast, #raw-modal, #drop-overlay { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay">
+    <div class="drop-card">
+      <strong>放開滑鼠以匯入週報 (.docx)</strong>
+      <span>系統將自動解析標題、統計指標、重點與所有表格</span>
+    </div>
+  </div>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="masthead">台灣 AI 生態系訊號週報 <span id="masthead-date">2026/11/02–11/08</span></div>
+      <div class="topbar-right">
+        <nav class="nav-links" id="nav-links">
+          <a href="#takeaways" data-sec="takeaways" style="display: none;">三大重點</a>
+          <a href="#trends" data-sec="trends">趨勢總結</a>
+          <a href="#bigtech" data-sec="bigtech" style="display: none;">大廠動態</a>
+          <a href="#hub" data-sec="hub">情報索引</a>
+          <a href="#radar" data-sec="radar">講師雷達</a>
+          <a href="#actions" data-sec="actions">行動清單</a>
+        </nav>
+        <label class="upload-btn" for="docx-input" title="上傳本週 Word 檔 (.docx) 即時更新頁面">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          匯入 .docx 週報
+        </label>
+        <input type="file" id="docx-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      </div>
+    </div>
+  </header>
+
+  <!-- Loaded File Status Bar -->
+  <div class="status-bar" id="status-bar">
+    <div class="status-bar-inner">
+      <div class="status-info">
+        <span class="status-badge">已匯入 Word</span>
+        <span id="status-filename" style="font-weight:600;">台灣AI生態系訊號週報2026-11-08.docx</span>
+        <span id="status-summary" style="color:var(--text-2);">（解析：6 項指標、0 個重點、18 條趨勢、35 則情報、12 位講師）</span>
+      </div>
+      <div class="status-actions">
+        <button type="button" class="mini-btn" id="btn-view-raw">檢視 Word 原文</button>
+        <button type="button" class="mini-btn" id="btn-export-html">匯出更新後 HTML</button>
+        <button type="button" class="mini-btn" id="btn-reset-default">還原預設範本</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-kicker" id="hero-kicker">台灣 AI 生態系訊號週報</div>
+      <h1 class="hero-title" id="hero-title">台灣 AI 生態系訊號週報 <span class="hl">2026/11/02–11/08</span></h1>
+      <p class="hero-lead" id="hero-lead">一句話：台灣企業 AI 部署速度全球領先（78% 已過試行），但只有 9% 資料準備好、27% 看到回報；同一週美股因期中選舉拋售 AI 股——客戶的問題從「要不要導入」變成「資料與成本怎麼管」，這正是導入顧問與講師群的下一個產品。</p>
+
+      <div class="stat-strip" id="stat-strip" style="display: grid; grid-template-columns: repeat(6, 1fr);">
+          <div>
+            <div class="stat-num">36<small>則</small></div>
+            <div class="stat-label">本期訊號</div>
+          </div>
+        
+          <div>
+            <div class="stat-num">9</div>
+            <div class="stat-label">強／中／弱</div>
+          </div>
+        
+          <div>
+            <div class="stat-num">19<small>門</small></div>
+            <div class="stat-label">新開課程（競品）</div>
+          </div>
+        
+          <div>
+            <div class="stat-num">12<small>位／團隊</small></div>
+            <div class="stat-label">講師雷達人選</div>
+          </div>
+        
+          <div>
+            <div class="stat-num">12<small>則</small></div>
+            <div class="stat-label">產業訊號</div>
+          </div>
+        
+          <div>
+            <div class="stat-num">8<small>個</small></div>
+            <div class="stat-label">涵蓋產業</div>
+          </div>
+        </div>
+      <div class="stat-footnote" id="stat-footnote" style="display: block;">統計說明：本期訊號＝競爭對手、OpenAI、產業趨勢三張表的列數（背景列不計）。強＝簽約、新夥伴、具體導入數字或大型預算；中＝產品更新、開課、PoC、活動；弱＝評論、觀點或間接訊號。7 天前的事件只當背景，不列入統計。</div>
+    </section>
+
+    <!-- Section 1: Top 3 Takeaways -->
+    <section class="section hidden" id="takeaways">
+      <h2 class="section-title">本週三大重點</h2>
+      <div class="takeaways" id="takeaways-grid">
+          <article class="takeaway-col">
+            <div>
+              <div class="takeaway-num">01 / 平台改版</div>
+              <h3>OpenAI 10/26 大改版，半數教材須更新</h3>
+              
+                <ul class="takeaway-list">
+                  <li><span class="hl">GPT-6.1 Terra</span> 僅於 Work 與 Codex 推出，API <span class="hl">降價 50%</span> <span class="cite" data-ref="4">[4]</span><span class="cite" data-ref="24">[24]</span>。</li><li>Enterprise 停建自訂 GPT，改用 <span class="hl">Plugin Creator</span>，舊版轉唯讀 <span class="cite" data-ref="4">[4]</span>。</li>
+                </ul>
+              
+            </div>
+            <div class="takeaway-note">立即推出<span class="hl">「GPT 遷移 Plugin Creator」</span>與<span class="hl">「Work／Codex 文書自動化」</span>2 小時工作坊，先賣給既有 Enterprise 客戶。</div>
+          </article>
+        
+          <article class="takeaway-col">
+            <div>
+              <div class="takeaway-num">02 / 價格夾擊</div>
+              <h3>11 月競品密集開課，補助班壓至 0 元</h3>
+              
+                <ul class="takeaway-list">
+                  <li>資策會 11/11 開辦 30 小時 AI Agent <span class="hl">NT$0 免費班</span> <span class="cite" data-ref="17">[17]</span>；工研院、人工智慧學校密集開課 <span class="cite" data-ref="25">[25]</span><span class="cite" data-ref="26">[26]</span>。</li><li>OpenAI 新夥伴 <span class="hl">SUHUL</span> 將分部門培訓綁進導入服務 <span class="cite" data-ref="18">[18]</span>。</li>
+                </ul>
+              
+            </div>
+            <div class="takeaway-note">避開泛用工具課，轉向「產業 × 部門 × 成效報告」，並以 <span class="hl">Admin Console</span> 數據作為成效依據 <span class="cite" data-ref="4">[4]</span>。</div>
+          </article>
+        
+          <article class="takeaway-col">
+            <div>
+              <div class="takeaway-num">03 / 產業擴散</div>
+              <h3>製造、零售、教育與電信開始講數字</h3>
+              
+                <ul class="takeaway-list">
+                  <li>鴻海工程量<span class="hl">降 50%</span> <span class="cite" data-ref="1">[1]</span>、研華人均產出<span class="hl">季增 13.2%</span> <span class="cite" data-ref="2">[2]</span>。</li><li>SHOPLINE AI 訂單成長 <span class="hl">35 倍</span> <span class="cite" data-ref="6">[6]</span>；教育部投 <span class="hl">117 億</span> <span class="cite" data-ref="13">[13]</span>。</li>
+                </ul>
+              
+            </div>
+            <div class="takeaway-note">優先開發<span class="hl">製造（排程製程）、零售（GEO 客服）、教師研習</span>三條線，每門課均須附量化指標。</div>
+          </article>
+        </div>
+    </section>
+
+    <!-- Section 2: Trends -->
+    <section class="section" id="trends">
+      <h2 class="section-title" id="trends-title">五、AI 應用產業趨勢（金融醫療以外）</h2>
+      <div class="trends-grid" id="trends-grid">
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">1. 部署快、回報慢，資料成瓶頸（增強）</span>
+              
+            </div>
+            <div class="trend-body">鄧白氏：台灣 78% 跨過試行（全球 64%），但回報 27%（南韓 44%），僅 9% 資料完全就緒<sup><span class="cite" data-ref="1">[1]</span><span class="cite" data-ref="2">[2]</span></sup>；CIO Insight：80.1% CIO 看好、只有 12.1% 認為已準備好<sup><span class="cite" data-ref="3">[3]</span></sup></div>
+            <div class="trend-imply">上期「成效驗收壓力」再增強；推「資料就緒診斷 + ROI 追蹤」顧問包</div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">2. 大企業進入 Agent 規模化與 token 管理（增強）</span>
+              
+            </div>
+            <div class="trend-body">遠傳 700 個 Agent<sup><span class="cite" data-ref="4">[4]</span></sup>；華碩 Claude 深度使用率 5%→36%、按量與訂閱分級<sup><span class="cite" data-ref="5">[5]</span></sup>；亞東預拌逾千件提案<sup><span class="cite" data-ref="6">[6]</span></sup>；OpenAI 12 月改以 token 計額度<sup><span class="cite" data-ref="7">[7]</span></sup></div>
+            <div class="trend-imply">上期「組織改造」延伸到成本治理；新增「AI 預算與 token 管理」主管課</div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">3. AI 治理進入董事會（新增）</span>
+              
+            </div>
+            <div class="trend-body">AIA × 勤業眾信治理白皮書<sup><span class="cite" data-ref="8">[8]</span></sup>；資誠：84% 增加資安預算、50% 最缺乏 AI 系統攻擊防備<sup><span class="cite" data-ref="9">[9]</span></sup>；工研院眺望 2027 聚焦企業 AI 治理<sup><span class="cite" data-ref="10">[10]</span></sup></div>
+            <div class="trend-imply">治理課要分層：董事會、主管、執行層；我們主攻主管與執行層</div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">4. 公部門與法人免費課持續擴大（持平）</span>
+              
+            </div>
+            <div class="trend-body">工研院免費 30 小時、100 人<sup><span class="cite" data-ref="11">[11]</span></sup>；台南 118 場、7,700 人次<sup><span class="cite" data-ref="12">[12]</span></sup>；Google 數位人才計畫近 4 萬名學員<sup><span class="cite" data-ref="13">[13]</span></sup>；資策會公務 AI 種子師資班<sup><span class="cite" data-ref="14">[14]</span></sup></div>
+            <div class="trend-imply">入門市場被免費課占滿；我們只賣第二階段（導入、陪跑、驗收）</div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">5. Claude 在台用量與課程升溫（新增）</span>
+              
+            </div>
+            <div class="trend-body">華碩全員開放 Claude<sup><span class="cite" data-ref="5">[5]</span></sup>；ACCUPASS 2 門 Claude 課<sup><span class="cite" data-ref="15">[15]</span><span class="cite" data-ref="16">[16]</span></sup>；台大 Claude Cowork 班<sup><span class="cite" data-ref="17">[17]</span></sup>；Claude 新手影片 54 萬觀看<sup><span class="cite" data-ref="18">[18]</span></sup></div>
+            <div class="trend-imply">客戶會要求多平台比較；講師群要備好 ChatGPT × Claude 對照教材</div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">6. 資本市場對 AI 投資信心動搖（新增，上期「算力競賽加速」轉弱）</span>
+              
+            </div>
+            <div class="trend-body">11/5 費半跌 12.25%、那指跌 5.52%、一日蒸發 2.5 兆美元<sup><span class="cite" data-ref="19">[19]</span><span class="cite" data-ref="20">[20]</span></sup>；世界先進方略稱「好的警醒」<sup><span class="cite" data-ref="21">[21]</span></sup>；Morgan Stanley 仍估每年約 1 兆美元支出<sup><span class="cite" data-ref="22">[22]</span></sup></div>
+            <div class="trend-imply">客戶預算會更看回報；提案先談省多少、賺多少，再談功能</div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/2</span>
+              
+            </div>
+            <div class="trend-body">亞東預拌 524 名員工提出逾 1,000 件 AI 提案、採用率約八成，推廣逾 200 項應用；總經理帶主管上課、內訓約 10 位種子<sup><span class="cite" data-ref="62">[62]</span><span class="cite" data-ref="6">[6]</span></sup></div>
+            <div class="trend-imply">亞東預拌 524 名員工提出逾 1,000 件 AI 提案、採用率約八成，推廣逾 200 項應用；總經理帶主管上課、內訓約 10 位種子<sup><span class="cite" data-ref="62">[62]</span><span class="cite" data-ref="6">[6]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/3</span>
+              
+            </div>
+            <div class="trend-body">華碩 Genio 客服處理成本降至真人的 1%、郵件效率翻倍；全員 Claude 深度使用率 7 月 5% → 9 月 36%；輕度用戶按量、重度用戶訂閱<sup><span class="cite" data-ref="5">[5]</span></sup></div>
+            <div class="trend-imply">華碩 Genio 客服處理成本降至真人的 1%、郵件效率翻倍；全員 Claude 深度使用率 7 月 5% → 9 月 36%；輕度用戶按量、重度用戶訂閱<sup><span class="cite" data-ref="5">[5]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/3</span>
+              
+            </div>
+            <div class="trend-body">宏明工業迎 50 週年，與利蒼企業導入 AI 視覺檢測機器手臂<sup><span class="cite" data-ref="67">[67]</span></sup></div>
+            <div class="trend-imply">宏明工業迎 50 週年，與利蒼企業導入 AI 視覺檢測機器手臂<sup><span class="cite" data-ref="67">[67]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/6</span>
+              
+            </div>
+            <div class="trend-body">新代科技擴大全球產能布局，導入 AI 深化智慧製造<sup><span class="cite" data-ref="68">[68]</span></sup></div>
+            <div class="trend-imply">新代科技擴大全球產能布局，導入 AI 深化智慧製造<sup><span class="cite" data-ref="68">[68]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/3</span>
+              
+            </div>
+            <div class="trend-body">遠傳網路營運部門已建 700 個 Agent；「遠傳智靈」平台供採購、人資、財務、法務使用，供應商查詢校對效率提升近九成<sup><span class="cite" data-ref="4">[4]</span></sup></div>
+            <div class="trend-imply">遠傳網路營運部門已建 700 個 Agent；「遠傳智靈」平台供採購、人資、財務、法務使用，供應商查詢校對效率提升近九成<sup><span class="cite" data-ref="4">[4]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/2</span>
+              
+            </div>
+            <div class="trend-body">全聯投資逾 40 億元導入電子標籤，2027 年起大規模導入、2028 年全面完成；AI 代理購物先觀察、不急著導入<sup><span class="cite" data-ref="69">[69]</span></sup></div>
+            <div class="trend-imply">全聯投資逾 40 億元導入電子標籤，2027 年起大規模導入、2028 年全面完成；AI 代理購物先觀察、不急著導入<sup><span class="cite" data-ref="69">[69]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/6</span>
+              
+            </div>
+            <div class="trend-body">產發署在 ATT 4 FUN 導入 5G AI：異常事件誤報率低於 10%，AI 客服語音回覆 5 秒內<sup><span class="cite" data-ref="70">[70]</span></sup></div>
+            <div class="trend-imply">產發署在 ATT 4 FUN 導入 5G AI：異常事件誤報率低於 10%，AI 客服語音回覆 5 秒內<sup><span class="cite" data-ref="70">[70]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/5</span>
+              
+            </div>
+            <div class="trend-body">工研院在高雄辦「ESG×AI」活動，以生成式 AI 與 AR 協助小米酒、山茶、香菇等農業副產物高值化<sup><span class="cite" data-ref="71">[71]</span></sup></div>
+            <div class="trend-imply">工研院在高雄辦「ESG×AI」活動，以生成式 AI 與 AR 協助小米酒、山茶、香菇等農業副產物高值化<sup><span class="cite" data-ref="71">[71]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/7</span>
+              
+            </div>
+            <div class="trend-body">法務部以「三層蛋糕」自建 AI：共用算力池、法務專屬語言模型、各業務 RAG 應用，採三年計畫<sup><span class="cite" data-ref="72">[72]</span></sup></div>
+            <div class="trend-imply">法務部以「三層蛋糕」自建 AI：共用算力池、法務專屬語言模型、各業務 RAG 應用，採三年計畫<sup><span class="cite" data-ref="72">[72]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/7</span>
+              
+            </div>
+            <div class="trend-body">台南市勞工局 AI 系列講座累計 118 場、逾 7,700 人次<sup><span class="cite" data-ref="12">[12]</span></sup></div>
+            <div class="trend-imply">台南市勞工局 AI 系列講座累計 118 場、逾 7,700 人次<sup><span class="cite" data-ref="12">[12]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/5</span>
+              
+            </div>
+            <div class="trend-body">AIF《2026 台灣媒體 AI 轉型報告》：3 家編輯室導入案例，含每日蒐集數百則新聞的三階段「選題機器人」<sup><span class="cite" data-ref="73">[73]</span></sup></div>
+            <div class="trend-imply">AIF《2026 台灣媒體 AI 轉型報告》：3 家編輯室導入案例，含每日蒐集數百則新聞的三階段「選題機器人」<sup><span class="cite" data-ref="73">[73]</span></sup></div>
+          </div>
+        
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">11/3、11/8</span>
+              
+            </div>
+            <div class="trend-body">北市推「自然 AI 課程包、自然 AI 助理」助教師備課<sup><span class="cite" data-ref="74">[74]</span></sup>；台大 COOL AI 課堂即時中英雙語字幕<sup><span class="cite" data-ref="75">[75]</span></sup></div>
+            <div class="trend-imply">北市推「自然 AI 課程包、自然 AI 助理」助教師備課<sup><span class="cite" data-ref="74">[74]</span></sup>；台大 COOL AI 課堂即時中英雙語字幕<sup><span class="cite" data-ref="75">[75]</span></sup></div>
+          </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Big Tech Updates -->
+    <section class="section hidden" id="bigtech">
+      <h2 class="section-title">大廠動態：模型與功能更新</h2>
+      <div class="vendors-grid" id="vendors-grid">
+          <div class="vendor-block">
+            <h3 class="vendor-name">OpenAI <span class="vendor-tag">10/22–10/27</span></h3>
+            <ul class="vendor-list">
+              <li><strong>GPT-6.1 Terra：</strong>僅於 Work 與 Codex 推出，API 輸入 $1 / 輸出 $5（<span class="hl">降價 50%</span>）<span class="cite" data-ref="24">[24]</span><span class="cite" data-ref="91">[91]</span>。</li><li><strong>Enterprise 停建自訂 GPT：</strong>改用 <span class="hl">Plugin Creator</span>；Admin Console 新增 Workplace Health 匯出報告 <span class="cite" data-ref="4">[4]</span>。</li><li><strong>iCloud 外掛 &amp; Decisions API：</strong>全方案支援 iCloud Mail/Calendar <span class="cite" data-ref="45">[45]</span>；Decisions API 速度快 10 倍，推論駐留僅限美歐 <span class="cite" data-ref="20">[20]</span>。</li>
+            </ul>
+          </div>
+        
+          <div class="vendor-block">
+            <h3 class="vendor-name">Anthropic (Claude) <span class="vendor-tag">10/21–10/27</span></h3>
+            <ul class="vendor-list">
+              <li><strong>Claude Duet（研究預覽）：</strong>主動式代理 App，採 Opus 5.5 與 <span class="hl">6,000+ 連接器</span>（首波限美國 Pro/Max）<span class="cite" data-ref="21">[21]</span><span class="cite" data-ref="92">[92]</span>。</li><li><strong>垂直產業包：</strong>Enterprise 合併 Cowork 與 chat，另推非營利與金融顧問專用外掛 <span class="cite" data-ref="21">[21]</span>。</li><li><strong>GCP 代管部署：</strong>Google Cloud 上的 Claude 新增 Anthropic 代管部署選項 <span class="cite" data-ref="93">[93]</span>。</li>
+            </ul>
+          </div>
+        
+          <div class="vendor-block">
+            <h3 class="vendor-name">Google (Gemini) <span class="vendor-tag">10/21 &amp; 背景</span></h3>
+            <ul class="vendor-list">
+              <li><strong>Gemini App「自訂」中心：</strong>集中管理自訂技能與 <span class="hl">40+ 外部連接應用</span>，全球逐步上線（目前多為美國英文版）<span class="cite" data-ref="22">[22]</span>。</li><li><strong>Model Garden 多雲納模：</strong>Google Cloud 將提供 OpenAI 模型，可併入雲端帳單 <span class="cite" data-ref="40">[40]</span>。</li><li><strong>背景基準模型：</strong>10/13 推出前沿模型 Gemini 4 Argon（<code>gemini-4-argon</code>）<span class="cite" data-ref="94">[94]</span>。</li>
+            </ul>
+          </div>
+        
+          <div class="vendor-block">
+            <h3 class="vendor-name">xAI (Grok) <span class="vendor-tag">10/22 &amp; 背景</span></h3>
+            <ul class="vendor-list">
+              <li><strong>夥伴體系與 Grok Build：</strong>宣布 SpaceX Super Intelligence Partner Network，更新工作樹與審批機制 <span class="cite" data-ref="23">[23]</span>。</li><li><strong>背景動態：</strong>10/14 發布 Grok 4.7（50 萬 token 上下文）與 Voice 3.0 語音對語音功能 <span class="cite" data-ref="95">[95]</span>。</li><li><strong>教材意涵：</strong>xAI 開始建立夥伴體系，目前仍放觀察欄，跨平台語音課可列為比較選項。</li>
+            </ul>
+          </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Interactive Index -->
+    <section class="section" id="hub">
+      <h2 class="section-title">情報索引</h2>
+      <div class="index-controls">
+        <div class="index-tabs" id="hub-tabs">
+          <button class="tab-btn active" data-cat="competitors">
+            競爭對手與導入商 <span style="opacity:.65;font-weight:400;">(16)</span>
+          </button>
+        
+          <button class="tab-btn " data-cat="openai">
+            OpenAI 與模型更新 <span style="opacity:.65;font-weight:400;">(8)</span>
+          </button>
+        
+          <button class="tab-btn " data-cat="calendar">
+            活動行事曆 <span style="opacity:.65;font-weight:400;">(10)</span>
+          </button>
+        
+          <button class="tab-btn " data-cat="cat_3">
+            三欄摘要 <span style="opacity:.65;font-weight:400;">(1)</span>
+          </button>
+        </div>
+
+        <div class="index-filters">
+          <input type="text" id="hub-search" class="search-input" placeholder="搜尋關鍵字...">
+          <div class="str-filters" id="strength-filter" aria-label="強度篩選">
+            <button class="str-btn active" data-str="all">全部</button>
+            <button class="str-btn" data-str="strong">強</button>
+            <button class="str-btn" data-str="mid">中</button>
+            <button class="str-btn" data-str="weak">弱</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="hub-list">
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/2</span>
+              <span class="sig-org">台灣人工智慧學校 × 勤業眾信</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">「AIA 董事大講堂」並發布《企業人工智慧治理白皮書》，提出策略、組織、風險、人才四大支柱；AIA 產學長郭秉宸主張董事會把人才培育列為轉型核心投資<sup><span class="cite" data-ref="8">[8]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">他們拿下「董事會」這一層；我們做部門主管到執行層的落地課，並把白皮書四支柱對應成交付清單</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/4 公告，11/26 開課</span>
+              <span class="sig-org">工研院</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">免費商業 AI 課程：30 小時（4 天 + 4 小時線上自學）、100 人，零售、餐飲、旅宿情境，用 Gemini、NotebookLM、SUNO、Nano Banana PRO，對應 iPAS 能力架構<sup><span class="cite" data-ref="11">[11]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">免費課鎖定服務業；我們接在後面賣「導入陪跑 + ChatGPT Enterprise 試用」第二階段</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/5–11/6</span>
+              <span class="sig-org">資策會</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">完成軟體技術研究院與人工智慧研究院整併<sup><span class="cite" data-ref="30">[30]</span></sup>；開辦「115 年公務 AI 應用課程種子師資培訓班」<sup><span class="cite" data-ref="14">[14]</span></sup>；NT$0、30 小時 AI 工具自動化班台中 11/19 加開<sup><span class="cite" data-ref="31">[31]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">公務種子師資是講師供給來源；同時準備公部門版「ChatGPT 安全使用」課去搶後段實作</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/14–12/5</span>
+              <span class="sig-org">台大資訊系統訓練班</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">李逸帆「AI Agent 開發與多智能體實作」11/14、600 分鐘、NT$4,500；陳柳君「Claude Cowork」12/5、600 分鐘、NT$4,500；彭兆蔚（彭彭）「AI 深度學習入門」12/2、1,800 分鐘、NT$6,500<sup><span class="cite" data-ref="17">[17]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">個人班 10 小時約 NT$4,500；企業內訓報價要以「部門成果 + 後續陪跑」拉開價差</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/24–11/25</span>
+              <span class="sig-org">自強工業科學基金會</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">「運用 Gemini、NotebookLM 與 Felo 增進職場工作效能」11/24；「AI 行銷活動實戰：AI 生圖到 Vibe Coding」11/25<sup><span class="cite" data-ref="32">[32]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">Google 工具課持續變多；準備「ChatGPT vs. Gemini 場景對照」講義</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/2</span>
+              <span class="sig-org">恆逸教育訓練中心</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">發布「2027 年教育訓練手冊」：Agentic AI、GitHub Copilot 安全開發（SSDLC）、Oracle AI Database 雙認證<sup><span class="cite" data-ref="33">[33]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">原廠認證路線是他們的強項；我們主打「OpenAI Academy 徽章 + 實作專案」</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>雙 11 檔期</span>
+              <span class="sig-org">Hahow／104 學習</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">Hahow 高玉璁「從 Vibe Coding 到代理工程」募資 980%、Code Gym「AI Agent 投資系統」19,090%<sup><span class="cite" data-ref="34">[34]</span></sup>；104「ChatGPT 職場全能實戰班」NT$3,300（原價 6,000，至 11/11）<sup><span class="cite" data-ref="35">[35]</span></sup>；11/23 免費「員工開始用 AI，主管該怎麼帶團隊」<sup><span class="cite" data-ref="36">[36]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">線上課持續壓價；我們不跟價，主打「主管帶團隊」企業版加成效報告</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/10–11/24</span>
+              <span class="sig-org">中國生產力中心</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">中區「AI 工作革命：15 種 AI 實戰心法」11/10、「AI 行銷企劃實戰」11/24<sup><span class="cite" data-ref="37">[37]</span></sup>；高雄「從 Gemini 到 AI 代理工具」11/17、12/18<sup><span class="cite" data-ref="38">[38]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">中南部企業課供給充足；我們以產業案例（製造、建材）切入中南部</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/6–11/7</span>
+              <span class="sig-org">北市職能發展學院、桃園職訓</span>
+              <span class="sig-level"><i class="dot" style="background:var(--weak)"></i>弱訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">北市 116 年上半年職訓開放報名，主打 AI 與永續<sup><span class="cite" data-ref="39">[39]</span></sup>；桃園失業者職訓開 AI 視覺行銷班<sup><span class="cite" data-ref="40">[40]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">職訓班以轉職為主，不直接競爭；可爭取擔任外聘講師</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>12/1–12/12</span>
+              <span class="sig-org">ACCUPASS 課程商</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">益思智庫「Claude AI 三階段實戰」24 小時線上直播（12 堂）<sup><span class="cite" data-ref="16">[16]</span></sup>；星方向「Claude AI 初學者大師班」12/12 台南，早鳥 NT$1,399（原價 3,600）<sup><span class="cite" data-ref="15">[15]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">Claude 課開始出現；我們推「ChatGPT × Claude 雙平台」課回應客戶比較需求</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/2</span>
+              <span class="sig-org">博弘雲端</span>
+              <span class="sig-level"><i class="dot" style="background:var(--strong)"></i>強訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">Q3 營收 14.50 億元、年增 29.3%；稅後 2,900 萬、EPS 1.30；專業服務 8,671 萬、年增 113.7%，占 6%<sup><span class="cite" data-ref="41">[41]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">服務收入翻倍，代表導入顧問需求真實存在；我們用「培訓 + 導入」組合價差異化</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/2</span>
+              <span class="sig-org">勤英科技</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">架構師王麒琨發表 MixRoute：單一 API 存取 250 多個模型，智慧路由平均省 20%～40% API 成本，開新台幣發票<sup><span class="cite" data-ref="42">[42]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">勤英走 API 成本路線；我們在課程中加入「模型選擇與 token 成本」單元</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>本期查核</span>
+              <span class="sig-org">Aiworks</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">徵「AI 駐點顧問」，對應政府單位 AI 人才培育計畫，期間 2026/11/01–2028/03/31<sup><span class="cite" data-ref="43">[43]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">Aiworks 已拿到公部門長約；我們避開正面競爭，主攻民間中型企業</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/4</span>
+              <span class="sig-org">中華電信 × Google</span>
+              <span class="sig-level"><i class="dot" style="background:var(--strong)"></i>強訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">精采 5G 用戶享 Google AI Plus 首月或首年免費，活動至 2027/1/31；另推 AI Pro 5TB 年約方案<sup><span class="cite" data-ref="44">[44]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">Gemini 經電信通路大量進入個人與中小企業；準備 ChatGPT 與 Gemini 的企業管理功能比較</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/5</span>
+              <span class="sig-org">Google 台灣</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">自 2018 年培訓逾 27 萬人；數位人才探索計畫今年近 4 萬名學員；代理商賦能計畫年底前逾 100 位夥伴取得認證；Career Certificates 逾 30 所大專響應<sup><span class="cite" data-ref="13">[13]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">Google 用大量免費培訓建生態；我們的講師群要以企業實作深度區隔</div>
+          </div>
+        
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>11/2–11/3</span>
+              <span class="sig-org">叡揚、群環智行、Zoho</span>
+              <span class="sig-level"><i class="dot" style="background:var(--mid)"></i>中訊號</span>
+            </div>
+            <div>
+              <div class="sig-title">叡揚發表 C.ai 3.0 跨系統自主執行<sup><span class="cite" data-ref="45">[45]</span></sup>；群環智行攜手 IBM Bob<sup><span class="cite" data-ref="46">[46]</span></sup>；Zoho 推 Agentic AI 與資料整合<sup><span class="cite" data-ref="47">[47]</span></sup></div>
+              
+            </div>
+            <div class="sig-advice">本土導入商都在講「跨系統 Agent」；我們以 ChatGPT Work 與連接器做示範課</div>
+          </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Radar -->
+    <section class="section" id="radar">
+      <h2 class="section-title">講師雷達</h2>
+      <div class="radar-grid" id="radar-grid">
+          <div class="radar-item">
+            <div class="radar-name">腦哥 Chill塊鏈（YouTube）</div>
+            <div class="radar-role">Claude 新手教學</div>
+            <p class="radar-bio">「Claude 新手完全攻略」54 萬 288 次觀看，居 LINE TODAY 時局整理的 YouTube AI 教學影片觀看榜第 1 名（統計 7/1–9/30，11/2 發布）<sup><span class="cite" data-ref="18">[18]</span></sup>；訂閱數未能查得</p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="18">[18]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">彭彭的課程／彭兆蔚（YouTube）</div>
+            <div class="radar-role">Python、Codex、深度學習</div>
+            <p class="radar-bio">訂閱 15.3 萬；近期熱門為 Codex 資安漏洞檢測與 Codex 網頁簡報實測<sup><span class="cite" data-ref="59">[59]</span></sup>；12/2 台大訓練班「AI 深度學習入門」1,800 分鐘<sup><span class="cite" data-ref="17">[17]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="59">[59]</span><span class="cite" data-ref="17">[17]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">3cTim哥生活日常（YouTube）</div>
+            <div class="radar-role">手機 AI 應用、生活情境</div>
+            <p class="radar-bio">「Gemini + Google 地圖手機版旅遊指令全攻略」10 萬 9,551 次觀看，進入同一榜單第 10 名<sup><span class="cite" data-ref="18">[18]</span></sup>；訂閱數未能查得</p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="18">[18]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">李逸帆</div>
+            <div class="radar-role">多代理系統開發</div>
+            <p class="radar-bio">台大資訊系統訓練班「AI Agent 開發與多智能體實作」講師，11/14 開課<sup><span class="cite" data-ref="17">[17]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="17">[17]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">陳柳君</div>
+            <div class="radar-role">Claude、n8n 自動化</div>
+            <p class="radar-bio">台大訓練班「Claude Cowork」與「n8n 自動化」講師，12/5 開課<sup><span class="cite" data-ref="17">[17]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="17">[17]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">賴雨群</div>
+            <div class="radar-role">AI 短影音腳本到剪輯</div>
+            <p class="radar-bio">阿峰老師 AI 顧問團隊的短影音講師，11/18 主講免費線上講座<sup><span class="cite" data-ref="60">[60]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="60">[60]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">王麒琨</div>
+            <div class="radar-role">多模型 API、成本管理</div>
+            <p class="radar-bio">勤英科技資深解決方案架構師，在 AI Innovation Day 發表 MixRoute 智慧路由<sup><span class="cite" data-ref="42">[42]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="42">[42]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">許崧庭博士</div>
+            <div class="radar-role">勞工與中小企業 AI 普及</div>
+            <p class="radar-bio">台南市勞工局 AI 系列講座講師，累計 118 場、逾 7,700 人次<sup><span class="cite" data-ref="12">[12]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="12">[12]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">李詩民（Podcast）</div>
+            <div class="radar-role">一般工作者 AI 素養</div>
+            <p class="radar-bio">AI 架構師、生成式 AI 講師；Podcast《每天學一點 AI》已出 37 集，11/3–11/7 每日更新<sup><span class="cite" data-ref="61">[61]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="61">[61]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">金崇仁</div>
+            <div class="radar-role">傳產 AI 轉型、全員提案制</div>
+            <p class="radar-bio">亞東預拌總經理，親自帶主管上 AI 課，524 名員工提出逾千件 AI 提案、採用率約八成<sup><span class="cite" data-ref="62">[62]</span><span class="cite" data-ref="6">[6]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="62">[62]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">謝明志</div>
+            <div class="radar-role">企業 AI 平台、token 管理</div>
+            <p class="radar-bio">華碩技術長；7 月起全員開放 Claude，深度使用率從 5% 升到 36%，Genio 客服成本降至 1%<sup><span class="cite" data-ref="5">[5]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="5">[5]</span></sup></div>
+          </div>
+        
+          <div class="radar-item">
+            <div class="radar-name">許顯隆 HANK</div>
+            <div class="radar-role">Claude 入門教學</div>
+            <p class="radar-bio">星方向教育學院「Claude AI 初學者大師班」講師，12/12 台南<sup><span class="cite" data-ref="15">[15]</span></sup></p>
+            <div class="radar-next">→ <sup><span class="cite" data-ref="15">[15]</span></sup></div>
+          </div>
+        </div>
+    </section>
+
+    <!-- Section 6: Actions -->
+    <section class="section" id="actions">
+      <h2 class="section-title">行動與觀察清單</h2>
+      <div class="bottom-grid">
+        <div id="todo-col" style="display: block;">
+          <div class="sub-heading">
+            <span>本週行動清單（可點擊勾選）</span>
+            <span id="todo-percent" class="hl" style="font-size:13px;">0%</span>
+          </div>
+          <div id="todo-container">
+          <label class="todo-item">
+            <input type="checkbox" data-id="t_0">
+            <span>11/13 前：寄送 Dots 管理設定說明給既有 Enterprise／Edu 客戶，趕在 11/18 預設開啟與計費前完成<sup><span class="cite" data-ref="24">[24]</span><span class="cite" data-ref="25">[25]</span></sup>。</span>
+          </label>
+        
+          <label class="todo-item">
+            <input type="checkbox" data-id="t_1">
+            <span>11/11：帶講師參加 Generative AI 年會小聚與軟體公會 AI 列車首場，找講師與客戶<sup><span class="cite" data-ref="63">[63]</span><span class="cite" data-ref="64">[64]</span></sup>。</span>
+          </label>
+        
+          <label class="todo-item">
+            <input type="checkbox" data-id="t_2">
+            <span>11/20 前：推出半日「AI 資料就緒診斷」工作坊，以鄧白氏 9% 數據開場，向製造與電信客戶提案<sup><span class="cite" data-ref="2">[2]</span></sup>。</span>
+          </label>
+        
+          <label class="todo-item">
+            <input type="checkbox" data-id="t_3">
+            <span>11/25：參加經濟日報 × 遠傳創新論壇，接觸遠傳智靈團隊與協辦企業<sup><span class="cite" data-ref="4">[4]</span></sup>。</span>
+          </label>
+        
+          <label class="todo-item">
+            <input type="checkbox" data-id="t_4">
+            <span>11/30 前：聯絡彭彭、李逸帆、陳柳君、許崧庭、李詩民等至少 5 位新人選，安排試講<sup><span class="cite" data-ref="17">[17]</span><span class="cite" data-ref="12">[12]</span><span class="cite" data-ref="61">[61]</span></sup>。</span>
+          </label>
+        
+          <label class="todo-item">
+            <input type="checkbox" data-id="t_5">
+            <span>12/1 前：改版「方案選擇」與「Codex 入門」教材，加入 token 額度制，並完成 ChatGPT × Claude 對照頁<sup><span class="cite" data-ref="7">[7]</span><span class="cite" data-ref="81">[81]</span></sup>。</span>
+          </label>
+        </div>
+        </div>
+
+        <div id="watch-col" style="display: block;">
+          <div class="sub-heading"><span>下週觀察清單</span></div>
+          <ul class="watch-list" id="watch-list"><li>Dots 11/18 預設開啟後的客戶反應與計費方式<sup><span class="cite" data-ref="25">[25]</span></sup></li><li>ChatGPT 與 Codex 共用額度的各方案額度與生效日<sup><span class="cite" data-ref="49">[49]</span></sup></li><li>Microsoft Ignite（11/17–20）Copilot 新功能與定價<sup><span class="cite" data-ref="87">[87]</span></sup></li><li>美國各州資料中心政策調整與 AI 股後續走勢<sup><span class="cite" data-ref="20">[20]</span></sup></li><li>iPAS 11/7 考試後的成績公告與培訓需求<sup><span class="cite" data-ref="88">[88]</span></sup></li><li>OpenAI 資料駐留是否加入台灣；Certifications 是否開放繁中<sup><span class="cite" data-ref="57">[57]</span><span class="cite" data-ref="56">[56]</span></sup></li></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Raw Word Preview Modal -->
+  <div id="raw-modal" role="dialog" aria-modal="true" aria-labelledby="raw-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="raw-modal-title">Word 原始解析內容</span>
+        <button type="button" class="modal-close" id="btn-close-raw" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body" id="raw-modal-body"><p><strong>台灣 AI 生態系訊號週報</strong></p><p><strong>導入顧問與講師群版</strong></p><p>涵蓋期間：2026/11/02–11/08　｜　出刊：2026/11/08</p><p>統計說明：本期訊號＝競爭對手、OpenAI、產業趨勢三張表的列數（背景列不計）。強＝簽約、新夥伴、具體導入數字或大型預算；中＝產品更新、開課、PoC、活動；弱＝評論、觀點或間接訊號。7 天前的事件只當背景，不列入統計。</p><table><thead><tr><th><p><strong>本期訊號</strong></p></th><th><p><strong>強／中／弱</strong></p></th><th><p><strong>新開課程（競品）</strong></p></th><th><p><strong>講師雷達人選</strong></p></th><th><p><strong>產業訊號</strong></p></th><th><p><strong>涵蓋產業</strong></p></th></tr><tr><th><p>36 則</p></th><th><p>9／24／3</p></th><th><p>19 門</p></th><th><p>12 位／團隊</p></th><th><p>12 則</p></th><th><p>8 個</p></th></tr></thead></table><h1><a id="_75fcv6e297vw"></a><strong>本週台灣 AI 趨勢總結</strong></h1><p>一句話：台灣企業 AI 部署速度全球領先（78% 已過試行），但只有 9% 資料準備好、27% 看到回報；同一週美股因期中選舉拋售 AI 股——客戶的問題從「要不要導入」變成「資料與成本怎麼管」，這正是導入顧問與講師群的下一個產品。</p><table><thead><tr><th><p><strong>趨勢</strong></p></th><th><p><strong>本週證據（數字）</strong></p></th><th><p><strong>對導入顧問與講師群的意涵</strong></p></th></tr><tr><th><p>1. 部署快、回報慢，資料成瓶頸（增強）</p></th><th><p>鄧白氏：台灣 78% 跨過試行（全球 64%），但回報 27%（南韓 44%），僅 9% 資料完全就緒<sup>[1][2]</sup>；CIO Insight：80.1% CIO 看好、只有 12.1% 認為已準備好<sup>[3]</sup></p></th><th><p>上期「成效驗收壓力」再增強；推「資料就緒診斷 + ROI 追蹤」顧問包</p></th></tr><tr><th><p>2. 大企業進入 Agent 規模化與 token 管理（增強）</p></th><th><p>遠傳 700 個 Agent<sup>[4]</sup>；華碩 Claude 深度使用率 5%→36%、按量與訂閱分級<sup>[5]</sup>；亞東預拌逾千件提案<sup>[6]</sup>；OpenAI 12 月改以 token 計額度<sup>[7]</sup></p></th><th><p>上期「組織改造」延伸到成本治理；新增「AI 預算與 token 管理」主管課</p></th></tr><tr><th><p>3. AI 治理進入董事會（新增）</p></th><th><p>AIA × 勤業眾信治理白皮書<sup>[8]</sup>；資誠：84% 增加資安預算、50% 最缺乏 AI 系統攻擊防備<sup>[9]</sup>；工研院眺望 2027 聚焦企業 AI 治理<sup>[10]</sup></p></th><th><p>治理課要分層：董事會、主管、執行層；我們主攻主管與執行層</p></th></tr><tr><th><p>4. 公部門與法人免費課持續擴大（持平）</p></th><th><p>工研院免費 30 小時、100 人<sup>[11]</sup>；台南 118 場、7,700 人次<sup>[12]</sup>；Google 數位人才計畫近 4 萬名學員<sup>[13]</sup>；資策會公務 AI 種子師資班<sup>[14]</sup></p></th><th><p>入門市場被免費課占滿；我們只賣第二階段（導入、陪跑、驗收）</p></th></tr><tr><th><p>5. Claude 在台用量與課程升溫（新增）</p></th><th><p>華碩全員開放 Claude<sup>[5]</sup>；ACCUPASS 2 門 Claude 課<sup>[15][16]</sup>；台大 Claude Cowork 班<sup>[17]</sup>；Claude 新手影片 54 萬觀看<sup>[18]</sup></p></th><th><p>客戶會要求多平台比較；講師群要備好 ChatGPT × Claude 對照教材</p></th></tr><tr><th><p>6. 資本市場對 AI 投資信心動搖（新增，上期「算力競賽加速」轉弱）</p></th><th><p>11/5 費半跌 12.25%、那指跌 5.52%、一日蒸發 2.5 兆美元<sup>[19][20]</sup>；世界先進方略稱「好的警醒」<sup>[21]</sup>；Morgan Stanley 仍估每年約 1 兆美元支出<sup>[22]</sup></p></th><th><p>客戶預算會更看回報；提案先談省多少、賺多少，再談功能</p></th></tr></thead></table><h1><a id="_sz1pigko4qm"></a><strong>本週三大重點</strong></h1><h2><a id="_jo07eiyamgu7"></a><strong>1. 台企 AI 部署領先全球，但資料準備度拖住回報</strong></h2><ul><li>鄧白氏 Q4 台灣企業 AI 動能指數 57（Q2 高點 72）；78% 已跨過規劃試行、38% 進入營運化或代理式流程，高於全球 27%<sup>[2]</sup>。</li><li>只有 9% 資料完全就緒、57% 部分或未就緒；資料就緒者 77% 有明顯回報，部分就緒者只有 13%<sup>[2]</sup>。CIO Insight：34.3% 企業已有代理型 AI 上線，但只有 12.1% 認為已準備好規模化<sup>[23][3]</sup>。</li><li>正面案例：亞東預拌 524 人逾千件提案、採用約八成<sup>[6]</sup>；華碩 Genio 客服成本降到 1%<sup>[5]</sup>。</li><li>意涵：下一波需求是「資料整理 + 成效追蹤」。建議推半日「AI 資料就緒診斷」工作坊，產出部門資料清單與 ROI 指標表，作為導入案的前導。</li></ul><h2><a id="_dvvuq12ifrjk"></a><strong>2. OpenAI 企業端：Dots 正式上線、額度改 token 計、收購 Pierre</strong></h2><ul><li>11/4 Dots 對 Enterprise、Edu、Healthcare 正式開放，11/18 起預設開啟並計費<sup>[24][25]</sup>。</li><li>12 月起 Plus、Pro、Business 的 ChatGPT 與 Codex 共用額度、改以 token 計算<sup>[7]</sup>；11/4 宣布收購 Pierre，強化 Codex 的版本控制與程式審查<sup>[26]</sup>。</li><li>Brockman：企業客戶已占營收過半<sup>[27]</sup>；ADNOC 成為首家部署 Frontier 的能源企業，ChatGPT Enterprise 覆蓋逾 4 萬名員工<sup>[28]</sup>。</li><li>意涵：11/18 前要先幫既有客戶的管理員做 Dots 設定；12 月前改版「方案選擇」與「Codex 入門」兩份教材。</li></ul><h2><a id="_bz7cwo4txff9"></a><strong>3. AI 股大跌與裁員新聞並存，客戶更看重人力與回報</strong></h2><ul><li>11/5 美股因期中選舉擔憂資料中心受阻：費半跌 12.25%，創 2020 年 3 月以來最大單日跌幅<sup>[20]</sup>。</li><li>Gartner：21% 客服主管因 AI 減少人力，平均減 16.7%；但預測 2027 年前其中一半會回聘<sup>[29]</sup>。</li><li>世界先進方略：市場修正是「好的警醒」，AI 算力需求不可逆<sup>[21]</sup>。</li><li>意涵：客戶會擔心「導入後裁員」與「投資泡沫」。課程開場要先談人機分工與回報衡量，避免只談功能。</li></ul><h1><a id="_6nzgdkl7oap7"></a><strong>一、競爭對手</strong></h1><h2><a id="_bj7n8y8wpjgm"></a><strong>培訓機構與課程平台</strong></h2><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>機構</strong></p></th><th><p><strong>動作（課程、價格、時數、客戶）</strong></p></th><th><p><strong>強度</strong></p></th><th><p><strong>我方對策</strong></p></th></tr><tr><th><p>11/2</p></th><th><p>台灣人工智慧學校 × 勤業眾信</p></th><th><p>「AIA 董事大講堂」並發布《企業人工智慧治理白皮書》，提出策略、組織、風險、人才四大支柱；AIA 產學長郭秉宸主張董事會把人才培育列為轉型核心投資<sup>[8]</sup></p></th><th><p>中</p></th><th><p>他們拿下「董事會」這一層；我們做部門主管到執行層的落地課，並把白皮書四支柱對應成交付清單</p></th></tr><tr><th><p>11/4 公告，11/26 開課</p></th><th><p>工研院</p></th><th><p>免費商業 AI 課程：30 小時（4 天 + 4 小時線上自學）、100 人，零售、餐飲、旅宿情境，用 Gemini、NotebookLM、SUNO、Nano Banana PRO，對應 iPAS 能力架構<sup>[11]</sup></p></th><th><p>中</p></th><th><p>免費課鎖定服務業；我們接在後面賣「導入陪跑 + ChatGPT Enterprise 試用」第二階段</p></th></tr><tr><th><p>11/5–11/6</p></th><th><p>資策會</p></th><th><p>完成軟體技術研究院與人工智慧研究院整併<sup>[30]</sup>；開辦「115 年公務 AI 應用課程種子師資培訓班」<sup>[14]</sup>；NT$0、30 小時 AI 工具自動化班台中 11/19 加開<sup>[31]</sup></p></th><th><p>中</p></th><th><p>公務種子師資是講師供給來源；同時準備公部門版「ChatGPT 安全使用」課去搶後段實作</p></th></tr><tr><th><p>11/14–12/5</p></th><th><p>台大資訊系統訓練班</p></th><th><p>李逸帆「AI Agent 開發與多智能體實作」11/14、600 分鐘、NT$4,500；陳柳君「Claude Cowork」12/5、600 分鐘、NT$4,500；彭兆蔚（彭彭）「AI 深度學習入門」12/2、1,800 分鐘、NT$6,500<sup>[17]</sup></p></th><th><p>中</p></th><th><p>個人班 10 小時約 NT$4,500；企業內訓報價要以「部門成果 + 後續陪跑」拉開價差</p></th></tr><tr><th><p>11/24–11/25</p></th><th><p>自強工業科學基金會</p></th><th><p>「運用 Gemini、NotebookLM 與 Felo 增進職場工作效能」11/24；「AI 行銷活動實戰：AI 生圖到 Vibe Coding」11/25<sup>[32]</sup></p></th><th><p>中</p></th><th><p>Google 工具課持續變多；準備「ChatGPT vs. Gemini 場景對照」講義</p></th></tr><tr><th><p>11/2</p></th><th><p>恆逸教育訓練中心</p></th><th><p>發布「2027 年教育訓練手冊」：Agentic AI、GitHub Copilot 安全開發（SSDLC）、Oracle AI Database 雙認證<sup>[33]</sup></p></th><th><p>中</p></th><th><p>原廠認證路線是他們的強項；我們主打「OpenAI Academy 徽章 + 實作專案」</p></th></tr><tr><th><p>雙 11 檔期</p></th><th><p>Hahow／104 學習</p></th><th><p>Hahow 高玉璁「從 Vibe Coding 到代理工程」募資 980%、Code Gym「AI Agent 投資系統」19,090%<sup>[34]</sup>；104「ChatGPT 職場全能實戰班」NT$3,300（原價 6,000，至 11/11）<sup>[35]</sup>；11/23 免費「員工開始用 AI，主管該怎麼帶團隊」<sup>[36]</sup></p></th><th><p>中</p></th><th><p>線上課持續壓價；我們不跟價，主打「主管帶團隊」企業版加成效報告</p></th></tr><tr><th><p>11/10–11/24</p></th><th><p>中國生產力中心</p></th><th><p>中區「AI 工作革命：15 種 AI 實戰心法」11/10、「AI 行銷企劃實戰」11/24<sup>[37]</sup>；高雄「從 Gemini 到 AI 代理工具」11/17、12/18<sup>[38]</sup></p></th><th><p>中</p></th><th><p>中南部企業課供給充足；我們以產業案例（製造、建材）切入中南部</p></th></tr><tr><th><p>11/6–11/7</p></th><th><p>北市職能發展學院、桃園職訓</p></th><th><p>北市 116 年上半年職訓開放報名，主打 AI 與永續<sup>[39]</sup>；桃園失業者職訓開 AI 視覺行銷班<sup>[40]</sup></p></th><th><p>弱</p></th><th><p>職訓班以轉職為主，不直接競爭；可爭取擔任外聘講師</p></th></tr><tr><th><p>12/1–12/12</p></th><th><p>ACCUPASS 課程商</p></th><th><p>益思智庫「Claude AI 三階段實戰」24 小時線上直播（12 堂）<sup>[16]</sup>；星方向「Claude AI 初學者大師班」12/12 台南，早鳥 NT$1,399（原價 3,600）<sup>[15]</sup></p></th><th><p>中</p></th><th><p>Claude 課開始出現；我們推「ChatGPT × Claude 雙平台」課回應客戶比較需求</p></th></tr></thead></table><h2><a id="_dcahvm8uho1d"></a><strong>導入商與原廠</strong></h2><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>機構</strong></p></th><th><p><strong>動作（課程、價格、時數、客戶）</strong></p></th><th><p><strong>強度</strong></p></th><th><p><strong>我方對策</strong></p></th></tr><tr><th><p>11/2</p></th><th><p>博弘雲端</p></th><th><p>Q3 營收 14.50 億元、年增 29.3%；稅後 2,900 萬、EPS 1.30；專業服務 8,671 萬、年增 113.7%，占 6%<sup>[41]</sup></p></th><th><p><strong>強</strong></p></th><th><p>服務收入翻倍，代表導入顧問需求真實存在；我們用「培訓 + 導入」組合價差異化</p></th></tr><tr><th><p>11/2</p></th><th><p>勤英科技</p></th><th><p>架構師王麒琨發表 MixRoute：單一 API 存取 250 多個模型，智慧路由平均省 20%～40% API 成本，開新台幣發票<sup>[42]</sup></p></th><th><p>中</p></th><th><p>勤英走 API 成本路線；我們在課程中加入「模型選擇與 token 成本」單元</p></th></tr><tr><th><p>本期查核</p></th><th><p>Aiworks</p></th><th><p>徵「AI 駐點顧問」，對應政府單位 AI 人才培育計畫，期間 2026/11/01–2028/03/31<sup>[43]</sup></p></th><th><p>中</p></th><th><p>Aiworks 已拿到公部門長約；我們避開正面競爭，主攻民間中型企業</p></th></tr><tr><th><p>11/4</p></th><th><p>中華電信 × Google</p></th><th><p>精采 5G 用戶享 Google AI Plus 首月或首年免費，活動至 2027/1/31；另推 AI Pro 5TB 年約方案<sup>[44]</sup></p></th><th><p><strong>強</strong></p></th><th><p>Gemini 經電信通路大量進入個人與中小企業；準備 ChatGPT 與 Gemini 的企業管理功能比較</p></th></tr><tr><th><p>11/5</p></th><th><p>Google 台灣</p></th><th><p>自 2018 年培訓逾 27 萬人；數位人才探索計畫今年近 4 萬名學員；代理商賦能計畫年底前逾 100 位夥伴取得認證；Career Certificates 逾 30 所大專響應<sup>[13]</sup></p></th><th><p>中</p></th><th><p>Google 用大量免費培訓建生態；我們的講師群要以企業實作深度區隔</p></th></tr><tr><th><p>11/2–11/3</p></th><th><p>叡揚、群環智行、Zoho</p></th><th><p>叡揚發表 C.ai 3.0 跨系統自主執行<sup>[45]</sup>；群環智行攜手 IBM Bob<sup>[46]</sup>；Zoho 推 Agentic AI 與資料整合<sup>[47]</sup></p></th><th><p>中</p></th><th><p>本土導入商都在講「跨系統 Agent」；我們以 ChatGPT Work 與連接器做示範課</p></th></tr></thead></table><p>註：SUHUL 本期無新動作；NobleProg 台灣頁面無標日期的新課，不列入統計。</p><h1><a id="_z02z1eq48ckb"></a><strong>二、OpenAI 動向</strong></h1><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>更新</strong></p></th><th><p><strong>影響的教材或可開的新課</strong></p></th><th><p><strong>強度</strong></p></th></tr><tr><th><p>11/4</p></th><th><p>Dots 對 Enterprise、Edu、Healthcare 正式開放；Admin 預覽至 11/18，之後預設開啟並開始計費；支援 EU 與 US 推論駐留，阿聯資料駐留工作區不提供<sup>[24][25]</sup>；支援 GPT-6 Astra、Terra<sup>[48]</sup></p></th><th><p>新課：「Dots 個人代理上手」；Admin 課加入 11/18 前的開關與計費設定</p></th><th><p>中</p></th></tr><tr><th><p>11/2 報導</p></th><th><p>12 月起 Plus、Pro、Business 的 ChatGPT 與 Codex 共用額度，改以 token 計算，Instant 不計入；各方案額度未公布<sup>[7][49]</sup></p></th><th><p>更新「方案選擇」與「Codex 入門」教材；新增「token 用量管理」單元</p></th><th><p>中</p></th></tr><tr><th><p>11/4</p></th><th><p>Images 2.6：產圖更快、編輯時保留細節，新增 GIF 製作與「儲存參考圖」<sup>[50]</sup>；桌面版合併「聊天」與「工作」分頁<sup>[51]</sup></p></th><th><p>更新行銷部門「AI 生圖」與「桌面版操作」講義</p></th><th><p>中</p></th></tr><tr><th><p>11/4</p></th><th><p>宣布收購 Pierre（Code Storage、Trees／Diffs 開源工具），將併入 Codex 的程式審查與版本控制<sup>[26]</sup></p></th><th><p>Codex 企業課加入「代理寫碼的 Git 流程與審查」章節</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/5</p></th><th><p>GPT-6 Cyber 提供給核准的 Daybreak Red 客戶；ExploitGym 48.5%（前代 32.1%），研究人員以此找出 948 個 Linux 核心漏洞利用<sup>[52]</sup></p></th><th><p>新課：「資安團隊的 AI 弱點驗證」，鎖定電子與電信業資安部</p></th><th><p>中</p></th></tr><tr><th><p>11/2</p></th><th><p>ADNOC 與 OpenAI、G42 簽多年合作，成為首家部署 OpenAI Frontier 的能源企業；ChatGPT Enterprise 已給逾 4 萬名員工<sup>[28][53]</sup></p></th><th><p>能源與石化業可用的案例；準備「Frontier 是什麼」說明頁</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/4–11/7</p></th><th><p>Brockman：企業客戶占營收過半，2027 年可能做好 IPO 準備<sup>[27]</sup>；新一輪募資首筆 110 億美元到位、估值 1.25 兆美元<sup>[54]</sup>；Uber 總裁 Hazelbaker 加入任企業事務長<sup>[55]</sup></p></th><th><p>客戶簡報更新 OpenAI 企業營收占比；強調企業版是主力產品</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/8 查核</p></th><th><p>Academy 課程免費，徽章不等於認證，未標示繁中<sup>[56]</sup>；資料駐留 10 個地區仍不含台灣<sup>[57]</sup>；Partner Locator 共 73 家，台灣仍只列 Aiworks（Advanced）<sup>[58]</sup></p></th><th><p>講師群先考 Academy 徽章；客戶問資料落地時，說明目前可選日本、新加坡、南韓</p></th><th><p>弱</p></th></tr></thead></table><h1><a id="_tqggy4yfqgyb"></a><strong>三、講師雷達</strong></h1><p>只列公開資訊中的公開身分與成就，不蒐集私人聯絡方式；本期名單已與歷史名單比對，均為首次收錄。</p><table><thead><tr><th><p><strong>人名或團隊</strong></p></th><th><p><strong>身分或成就</strong></p></th><th><p><strong>專長領域</strong></p></th><th><p><strong>來源</strong></p></th><th><p><strong>建議接觸方式</strong></p></th></tr><tr><th><p>腦哥 Chill塊鏈（YouTube）</p></th><th><p>「Claude 新手完全攻略」54 萬 288 次觀看，居 LINE TODAY 時局整理的 YouTube AI 教學影片觀看榜第 1 名（統計 7/1–9/30，11/2 發布）<sup>[18]</sup>；訂閱數未能查得</p></th><th><p>Claude 新手教學</p></th><th><p><sup>[18]</sup></p></th><th><p>邀請合拍「Claude vs. ChatGPT」對照影片</p></th></tr><tr><th><p>彭彭的課程／彭兆蔚（YouTube）</p></th><th><p>訂閱 15.3 萬；近期熱門為 Codex 資安漏洞檢測與 Codex 網頁簡報實測<sup>[59]</sup>；12/2 台大訓練班「AI 深度學習入門」1,800 分鐘<sup>[17]</sup></p></th><th><p>Python、Codex、深度學習</p></th><th><p><sup>[59][17]</sup></p></th><th><p>邀請主講工程師 Codex 企業班</p></th></tr><tr><th><p>3cTim哥生活日常（YouTube）</p></th><th><p>「Gemini + Google 地圖手機版旅遊指令全攻略」10 萬 9,551 次觀看，進入同一榜單第 10 名<sup>[18]</sup>；訂閱數未能查得</p></th><th><p>手機 AI 應用、生活情境</p></th><th><p><sup>[18]</sup></p></th><th><p>邀請做旅宿觀光業的「手機 AI」短講</p></th></tr><tr><th><p>李逸帆</p></th><th><p>台大資訊系統訓練班「AI Agent 開發與多智能體實作」講師，11/14 開課<sup>[17]</sup></p></th><th><p>多代理系統開發</p></th><th><p><sup>[17]</sup></p></th><th><p>經訓練班邀請試講 Agent 技術課</p></th></tr><tr><th><p>陳柳君</p></th><th><p>台大訓練班「Claude Cowork」與「n8n 自動化」講師，12/5 開課<sup>[17]</sup></p></th><th><p>Claude、n8n 自動化</p></th><th><p><sup>[17]</sup></p></th><th><p>邀請合開「雙平台自動化」課</p></th></tr><tr><th><p>賴雨群</p></th><th><p>阿峰老師 AI 顧問團隊的短影音講師，11/18 主講免費線上講座<sup>[60]</sup></p></th><th><p>AI 短影音腳本到剪輯</p></th><th><p><sup>[60]</sup></p></th><th><p>邀請擔任行銷部門短影音課講師</p></th></tr><tr><th><p>王麒琨</p></th><th><p>勤英科技資深解決方案架構師，在 AI Innovation Day 發表 MixRoute 智慧路由<sup>[42]</sup></p></th><th><p>多模型 API、成本管理</p></th><th><p><sup>[42]</sup></p></th><th><p>邀請在技術社群活動對談 token 成本</p></th></tr><tr><th><p>許崧庭博士</p></th><th><p>台南市勞工局 AI 系列講座講師，累計 118 場、逾 7,700 人次<sup>[12]</sup></p></th><th><p>勞工與中小企業 AI 普及</p></th><th><p><sup>[12]</sup></p></th><th><p>邀請主講南部中小企業入門班</p></th></tr><tr><th><p>李詩民（Podcast）</p></th><th><p>AI 架構師、生成式 AI 講師；Podcast《每天學一點 AI》已出 37 集，11/3–11/7 每日更新<sup>[61]</sup></p></th><th><p>一般工作者 AI 素養</p></th><th><p><sup>[61]</sup></p></th><th><p>邀請擔任 Podcast 對談或企業講座嘉賓</p></th></tr><tr><th><p>金崇仁</p></th><th><p>亞東預拌總經理，親自帶主管上 AI 課，524 名員工提出逾千件 AI 提案、採用率約八成<sup>[62][6]</sup></p></th><th><p>傳產 AI 轉型、全員提案制</p></th><th><p><sup>[62]</sup></p></th><th><p>邀請擔任主管班案例分享講者</p></th></tr><tr><th><p>謝明志</p></th><th><p>華碩技術長；7 月起全員開放 Claude，深度使用率從 5% 升到 36%，Genio 客服成本降至 1%<sup>[5]</sup></p></th><th><p>企業 AI 平台、token 管理</p></th><th><p><sup>[5]</sup></p></th><th><p>邀請在 CIO 圓桌分享 token 分級管理</p></th></tr><tr><th><p>許顯隆 HANK</p></th><th><p>星方向教育學院「Claude AI 初學者大師班」講師，12/12 台南<sup>[15]</sup></p></th><th><p>Claude 入門教學</p></th><th><p><sup>[15]</sup></p></th><th><p>觀察授課評價後邀請試講南部場</p></th></tr></thead></table><p>舊名單動態：林哲緯－台大「n8n × AI Agents」11/11、12/9 兩梯（900 分鐘、NT$4,500）<sup>[17]</sup>；阿峰老師－11/18 與賴雨群合開免費短影音講座<sup>[60]</sup>。</p><h1><a id="_hss7qwhx3jbb"></a><strong>四、活動與開課行事曆</strong></h1><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>活動</strong></p></th><th><p><strong>主辦</strong></p></th><th><p><strong>地點或線上</strong></p></th><th><p><strong>用途</strong></p></th></tr><tr><th><p>11/11</p></th><th><p>Generative AI 年會小聚：MCP／CLI／Plugin × 企業系統整合<sup>[63]</sup></p></th><th><p>Generative AI 年會製作委員會</p></th><th><p>見活動頁</p></th><th><p>招募講師</p></th></tr><tr><th><p>11/11 起</p></th><th><p>百工百業 AI 服務列車四場（智慧製造、雲端、交通、資安）<sup>[64]</sup></p></th><th><p>中華軟體公會</p></th><th><p>見活動頁</p></th><th><p>找客戶</p></th></tr><tr><th><p>11/12–11/15</p></th><th><p>115 資訊月暨臺灣教育科技展<sup>[65]</sup></p></th><th><p>資訊月主辦單位</p></th><th><p>台北世貿一館</p></th><th><p>找客戶</p></th></tr><tr><th><p>11/14</p></th><th><p>AI Agent 開發與多智能體實作<sup>[17]</sup></p></th><th><p>台大資訊系統訓練班</p></th><th><p>台北</p></th><th><p>觀察競品</p></th></tr><tr><th><p>11/17、11/23</p></th><th><p>AI 增能共創智慧農業 2.0 說明會<sup>[66]</sup></p></th><th><p>農業部</p></th><th><p>視訊／農業部</p></th><th><p>找客戶</p></th></tr><tr><th><p>11/18</p></th><th><p>AI 短影音與 DM 漏斗免費講座（賴雨群）<sup>[60]</sup></p></th><th><p>AutoLab（阿峰老師）</p></th><th><p>線上</p></th><th><p>招募講師</p></th></tr><tr><th><p>11/25</p></th><th><p>2026 創新論壇「AI 進化企業競爭力」，遠傳井琪主講<sup>[4]</sup></p></th><th><p>經濟日報、遠傳</p></th><th><p>台北</p></th><th><p>找客戶</p></th></tr><tr><th><p>11/26 起</p></th><th><p>工研院免費商業 AI 課程（30 小時）<sup>[11]</sup></p></th><th><p>工研院</p></th><th><p>台北＋線上</p></th><th><p>觀察競品</p></th></tr><tr><th><p>12/1–1/14</p></th><th><p>Claude AI 三階段實戰 24H 直播<sup>[16]</sup></p></th><th><p>益思智庫</p></th><th><p>線上</p></th><th><p>觀察競品</p></th></tr><tr><th><p>12/12</p></th><th><p>Claude AI 初學者運用大師班<sup>[15]</sup></p></th><th><p>星方向教育學院</p></th><th><p>台南</p></th><th><p>招募講師</p></th></tr></thead></table><h1><a id="_xw7uqqn9hncv"></a><strong>五、AI 應用產業趨勢（金融醫療以外）</strong></h1><p>只列本期（11/02–11/08）有具體數字或動作的產業訊號。</p><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>產業</strong></p></th><th><p><strong>訊號（含數字）</strong></p></th><th><p><strong>對導入顧問／講師群的課程商機</strong></p></th><th><p><strong>強度</strong></p></th></tr><tr><th><p>11/2</p></th><th><p>營建（建材）</p></th><th><p>亞東預拌 524 名員工提出逾 1,000 件 AI 提案、採用率約八成，推廣逾 200 項應用；總經理帶主管上課、內訓約 10 位種子<sup>[62][6]</sup></p></th><th><p>「全員 AI 提案制」工作坊 + 種子培訓，賣給傳產總經理室</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/3</p></th><th><p>製造（電子）</p></th><th><p>華碩 Genio 客服處理成本降至真人的 1%、郵件效率翻倍；全員 Claude 深度使用率 7 月 5% → 9 月 36%；輕度用戶按量、重度用戶訂閱<sup>[5]</sup></p></th><th><p>「token 分級與 AI 預算管理」CIO 課，賣給電子業資訊部</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/3</p></th><th><p>製造（傳產）</p></th><th><p>宏明工業迎 50 週年，與利蒼企業導入 AI 視覺檢測機器手臂<sup>[67]</sup></p></th><th><p>「老師傅知識 AI 化」課，賣給中部金屬加工廠</p></th><th><p>中</p></th></tr><tr><th><p>11/6</p></th><th><p>製造（設備）</p></th><th><p>新代科技擴大全球產能布局，導入 AI 深化智慧製造<sup>[68]</sup></p></th><th><p>工具機業「AI 客服與技術文件助理」課</p></th><th><p>弱</p></th></tr><tr><th><p>11/3</p></th><th><p>電信</p></th><th><p>遠傳網路營運部門已建 700 個 Agent；「遠傳智靈」平台供採購、人資、財務、法務使用，供應商查詢校對效率提升近九成<sup>[4]</sup></p></th><th><p>「後勤部門 Agent 化」案例課，賣給電信與大型服務業</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/2</p></th><th><p>零售</p></th><th><p>全聯投資逾 40 億元導入電子標籤，2027 年起大規模導入、2028 年全面完成；AI 代理購物先觀察、不急著導入<sup>[69]</sup></p></th><th><p>「零售門市資料 + AI 補貨」課，賣給連鎖通路營運部</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/6</p></th><th><p>零售（商場）</p></th><th><p>產發署在 ATT 4 FUN 導入 5G AI：異常事件誤報率低於 10%，AI 客服語音回覆 5 秒內<sup>[70]</sup></p></th><th><p>商場「AI 客服與安全管理」課</p></th><th><p>中</p></th></tr><tr><th><p>11/5</p></th><th><p>農業</p></th><th><p>工研院在高雄辦「ESG×AI」活動，以生成式 AI 與 AR 協助小米酒、山茶、香菇等農業副產物高值化<sup>[71]</sup></p></th><th><p>農會與農企業「生成式 AI 行銷」課</p></th><th><p>中</p></th></tr><tr><th><p>11/7</p></th><th><p>政府（法務）</p></th><th><p>法務部以「三層蛋糕」自建 AI：共用算力池、法務專屬語言模型、各業務 RAG 應用，採三年計畫<sup>[72]</sup></p></th><th><p>公部門「RAG 與資料治理」課，賣給中央部會資訊單位</p></th><th><p>中</p></th></tr><tr><th><p>11/7</p></th><th><p>政府（勞政）</p></th><th><p>台南市勞工局 AI 系列講座累計 118 場、逾 7,700 人次<sup>[12]</sup></p></th><th><p>地方政府「勞工 AI 普及」講師派遣</p></th><th><p>中</p></th></tr><tr><th><p>11/5</p></th><th><p>媒體</p></th><th><p>AIF《2026 台灣媒體 AI 轉型報告》：3 家編輯室導入案例，含每日蒐集數百則新聞的三階段「選題機器人」<sup>[73]</sup></p></th><th><p>「編輯室 AI 工作流」課，賣給地方與網路媒體</p></th><th><p>中</p></th></tr><tr><th><p>11/3、11/8</p></th><th><p>教育</p></th><th><p>北市推「自然 AI 課程包、自然 AI 助理」助教師備課<sup>[74]</sup>；台大 COOL AI 課堂即時中英雙語字幕<sup>[75]</sup></p></th><th><p>教師與大學行政「ChatGPT Edu」研習</p></th><th><p>中</p></th></tr></thead></table><h1><a id="_nqlerte49mpy"></a><strong>六、大廠動態：新功能、新結盟、新發布</strong></h1><h2><a id="_uuonevngoblt"></a><strong>Google</strong></h2><ul><li>馬來西亞投資 150 億美元：11/4 宣布 2027–2028 年投入資料中心等數位基礎建設<sup>[76]</sup>。意涵：東南亞算力就近擴充，客戶談資料落地時多一個 Google 選項。</li><li>Gemini Omni 1.2 Flash：11/5 推出，影片可生成 15 秒、成本更低，並進入 Google Vids<sup>[77][78]</sup>。意涵：行銷影音課要加入 Gemini 與 ChatGPT 的生成對照。</li><li>A5X 正式上線：搭載 NVIDIA Vera Rubin NVL72 的 A5X 實例 GA；另有 Model Armor 防提示注入的技術講座<sup>[79]</sup>。意涵：AI 資安課可用 Model Armor 示範防護層。</li></ul><h2><a id="_t4a8qmlzr6nb"></a><strong>Anthropic</strong></h2><ul><li>Claude Marketplace 新增 14 項合作產品：11/4 加入資安、代理觀測、創作與生產力工具<sup>[80]</sup>。意涵：Claude 生態擴大，企業評估會更常拿來和 ChatGPT 比。</li><li>Enterprise 管理功能：11/5 推出安全中心、inference hooks 與集中管理；11/6 專案可用成本代碼標記花費（beta）；Console IP 白名單每組織最多 1,000 筆<sup>[81][82]</sup>。意涵：Admin 課要加入跨平台的成本與權限管理比較。</li><li>API 新功能：11/2 Messages API 對話串（伺服器端保存，最後請求後 5 分鐘到期）；11/3 Mythos 5、Opus 4.7、Sonnet 4.6 生成文字加上浮水印<sup>[82]</sup>。意涵：AI 治理課可加入「AI 生成內容標記」單元。</li></ul><h2><a id="_1994bki104dn"></a><strong>xAI（Grok）</strong></h2><ul><li>Coforge 加入夥伴網路：11/5 印度 IT 服務商 Coforge 加入 SpaceX 夥伴網路，為企業部署 Grok 工具<sup>[83]</sup>。意涵：Grok 開始走 SI 通路，但台灣尚未見導入商。</li><li>Musk 稱成本過高：11/5 表示 Grok 成本「高到不可持續」，用戶頻撞用量上限<sup>[84]</sup>。意涵：教材中 Grok 仍放「觀察」欄，不建議企業主力採用。</li><li>圖像模型調整：11/2 grok-imagine-image-quality 退役，改由較低價的 2.0-low 承接，請求不需修改<sup>[85]</sup>。意涵：影響小，只需更新 API 比較表。</li></ul><p>OpenAI：Dots 正式上線、額度改 token 計、收購 Pierre、企業營收過半，詳見二。</p><h1><a id="_y3hdeulrrscp"></a><strong>七、AI 權威觀點與 AI 驅動決策</strong></h1><p>本週風向：資本市場對 AI 投資踩煞車，但企業端仍在擴大使用——爭論焦點從「會不會泡沫」轉到「回報與人力怎麼算」。</p><h2><a id="_kkf8mcnshq94"></a><strong>權威觀點</strong></h2><ul><li>世界先進董事長方略：11/6 法說會稱選後修正是「好的警醒」，「沒有人說不需要 AI 的算力」，需求成長不可逆<sup>[21]</sup>。意涵：台灣產業界仍看長期，企業導入預算不至於急凍。</li><li>Morgan Stanley 執行長 Ted Pick：AI 支出約每年 1 兆美元，「只是第二或第三局」；未來 15～30 年需 10～15 兆美元，但「不是每個專案都會回本」<sup>[22]</sup>。意涵：提案要能說明單一專案的回本邏輯。</li><li>資誠（台灣）：《2027 全球數位信任洞察報告》3,934 位主管中，84% 增加資安預算，50% 認為最缺乏的是對 AI 系統攻擊的防備，只有 22% 願讓 AI 未經審核自主防禦<sup>[9]</sup>。意涵：「AI 資安與代理權限」可作為獨立課程。</li></ul><h2><a id="_a7gmpcgf9kvm"></a><strong>AI 驅動決策</strong></h2><ul><li>資策會（台灣）：整併軟體技術研究院與人工智慧研究院，保留「人工智慧研究院」名稱，串聯研發到應用落地<sup>[30]</sup>。意涵：法人加速商品化，未來在企業導入市場會更積極。</li><li>Gartner：275 位客服主管中 21% 已因 AI 減少真人客服，平均減 16.7%；45% 凍結招聘；預測 2027 年前其中一半會回聘<sup>[29]</sup>。意涵：客服 AI 專案要附「人力重新配置」計畫。</li><li>Fiserv：6 月以來刪減約 3,000 個員工與約聘職位，同時擴大 AI 使用與重組<sup>[86]</sup>。意涵：金融科技以外的服務業也會被問「AI 會不會裁員」，課程要處理員工焦慮。</li></ul><h1><a id="_9bu42xnm4aqb"></a><strong>三欄摘要</strong></h1><table><thead><tr><th><p><strong>誰在開課搶學員</strong></p></th><th><p><strong>哪些產業正在導入</strong></p></th><th><p><strong>誰在找培訓夥伴</strong></p></th></tr><tr><th><p>工研院（免費 30 小時商業 AI 課）、資策會（NT$0 班加開、公務種子師資）、台大訓練班（Agent、Claude Cowork、深度學習）、自強、CPC、104 與 Hahow（雙 11 壓價）、ACCUPASS 的 Claude 課</p></th><th><p>營建建材（亞東預拌）、製造（華碩、宏明、新代）、電信（遠傳 700 Agent、中華電信 × Google）、零售（全聯、ATT 4 FUN）、政府（法務部、台南勞工局）、媒體、教育、農業</p></th><th><p>中華軟體公會 AI 列車、經濟日報 × 遠傳創新論壇、地方政府勞政與職訓單位、Google 台灣（代理商賦能）、資策會（公務 AI 種子師資）</p></th></tr></thead></table><h1><a id="_5hrx2xyp9g0m"></a><strong>建議行動清單</strong></h1><ul><li>11/13 前：寄送 Dots 管理設定說明給既有 Enterprise／Edu 客戶，趕在 11/18 預設開啟與計費前完成<sup>[24][25]</sup>。</li><li>11/11：帶講師參加 Generative AI 年會小聚與軟體公會 AI 列車首場，找講師與客戶<sup>[63][64]</sup>。</li><li>11/20 前：推出半日「AI 資料就緒診斷」工作坊，以鄧白氏 9% 數據開場，向製造與電信客戶提案<sup>[2]</sup>。</li><li>11/25：參加經濟日報 × 遠傳創新論壇，接觸遠傳智靈團隊與協辦企業<sup>[4]</sup>。</li><li>11/30 前：聯絡彭彭、李逸帆、陳柳君、許崧庭、李詩民等至少 5 位新人選，安排試講<sup>[17][12][61]</sup>。</li><li>12/1 前：改版「方案選擇」與「Codex 入門」教材，加入 token 額度制，並完成 ChatGPT × Claude 對照頁<sup>[7][81]</sup>。</li></ul><h1><a id="_kubuwyge7idf"></a><strong>下週觀察清單</strong></h1><ul><li>Dots 11/18 預設開啟後的客戶反應與計費方式<sup>[25]</sup></li><li>ChatGPT 與 Codex 共用額度的各方案額度與生效日<sup>[49]</sup></li><li>Microsoft Ignite（11/17–20）Copilot 新功能與定價<sup>[87]</sup></li><li>美國各州資料中心政策調整與 AI 股後續走勢<sup>[20]</sup></li><li>iPAS 11/7 考試後的成績公告與培訓需求<sup>[88]</sup></li><li>OpenAI 資料駐留是否加入台灣；Certifications 是否開放繁中<sup>[57][56]</sup></li></ul><h1><a id="_asma6js6fl8l"></a><strong>資料來源</strong></h1><p>本期組成：Google 快訊 32 封、222 則連結（解出真實網址並去重後 218 則），採用 25 則；自行搜尋 63 則；共 88 個來源。所有連結於 2026/11/08 讀取。</p><p>[1]  自由時報，鄧白氏台灣企業 AI 動能指數（Google 快訊）　https://ec.ltn.com.tw/article/breakingnews/5629697</p><p>[2]  ETtoday 財經，台灣企業 AI 動能指數 Q4 為 57　https://finance.ettoday.net/news/3266328</p><p>[3]  CIO Taiwan，2027 CIO Insight（2）AI 就緒與效益　https://www.cio.com.tw/121956/</p><p>[4]  經濟日報，創新論壇 11 月 25 日登場／遠傳總座井琪　https://money.udn.com/money/story/5648/9853057</p><p>[5]  經濟日報，華碩技術長謝明志談 AI 務實派　https://money.udn.com/money/story/5612/9853615</p><p>[6]  數位時代，亞東預拌 200 個應用場景　https://www.bnext.com.tw/article/92408/yatung-readymixed</p><p>[7]  iThome，OpenAI 預計 12 月起合併 ChatGPT 與 Codex 使用額度（Google 快訊）　https://www.ithome.com.tw/news/180133</p><p>[8]  勤業眾信新聞稿，與台灣人工智慧學校發布《企業人工智慧治理白皮書》（Google 快訊）　https://www.deloitte.com/tw/tc/about/press-room/pr20261102-tt.html</p><p>[9]  資誠新聞稿，《2027 全球數位信任洞察報告》（Google 快訊）　https://www.pwc.tw/zh/news/press-release/press-20261102.html</p><p>[10]  MoneyDJ，工研院：2027 AI 趨勢聚焦企業 AI 治理與邊緣算力　https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=307d84a0-72a0-401c-957a-dbf8c9bfe6e7</p><p>[11]  蕃新聞，工研院免費商業 AI 課程 11 月 26 日開課（Google 快訊）　https://n.yam.com/Article/20261104716984</p><p>[12]  ETtoday，台南勞工局 AI 系列講座成果發表（Google 快訊）　https://www.ettoday.net/news/20261107/3268166.htm</p><p>[13]  Google 台灣官方部落格，AI 人才培育成果（Google 快訊）　https://blog.google/intl/zh-tw/company-news/outreach-initiatives/ai-talent-upskilling-2026/</p><p>[14]  資策會，115 年公務 AI 應用課程種子師資培訓班（全站公告）　https://www.iii.org.tw/zh-TW/search</p><p>[15]  ACCUPASS，Claude AI 初學者運用大師班（12/12 台南）　https://www.accupass.com/event/2611020206541322118993</p><p>[16]  ACCUPASS，Claude AI 三階段實戰應用 24H 線上直播課　https://www.accupass.com/event/2611040751514329689860</p><p>[17]  臺灣大學資訊系統訓練班，AI 課程列表　https://train.csie.ntu.edu.tw/school/courses/?q</p><p>[18]  LINE TODAY（時局），YouTube AI 教學影片觀看前 10 名　https://today.line.me/tw/v3/article/gzp5Rq8</p><p>[19]  中央社，美期中選舉引發 AI 投資疑慮，費半下跌 12.25%　https://www.cna.com.tw/news/afe/202611060013.aspx</p><p>[20]  中央社，美多州資料中心恐生變，那斯達克進入修正　https://www.cna.com.tw/news/afe/202611060016.aspx</p><p>[21]  工商時報，世界先進董座方略：算力需求成長不可逆　https://www.ctee.com.tw/news/20261107700061-439901</p><p>[22]  Yahoo Finance，Morgan Stanley CEO：每年 1 兆美元 AI 支出只是第二或第三局　https://finance.yahoo.com/technology/ai/articles/morgan-stanley-ceo-ai-spend-162757868.html</p><p>[23]  CIO Taiwan，2027 CIO Insight（4）科技採用（Google 快訊）　https://www.cio.com.tw/121958/</p><p>[24]  OpenAI Help Center，ChatGPT Enterprise and Edu release notes　https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes</p><p>[25]  ChatGPT Learn，What's new: November 2–6, 2026　https://learn.chatgpt.com/docs/whats-new/november-2-6-2026</p><p>[26]  OpenAI，OpenAI to acquire Pierre　https://openai.com/index/openai-to-acquire-pierre/</p><p>[27]  工商時報，OpenAI 總裁：企業客戶撐起過半營收（Google 快訊）　https://www.ctee.com.tw/news/20261105701417-430704</p><p>[28]  ADNOC 新聞稿，與 OpenAI、G42 簽署合作　https://www.adnoc.ae/media-center/news/2026/11/ADNOC-Signs-Landmark-Partnership-Agreement-with-OpenAI</p><p>[29]  Gartner 新聞稿，21% 客服主管因 AI 減少真人客服　https://www.gartner.com/en/newsroom/press-releases/2026-11-05-gartner-survey-finds-21-percent-of-service-and-support-leaders-have-reduced-human-agent-headcount-because-of-ai</p><p>[30]  經濟日報，資策會整併軟體技術研究院與人工智慧研究院　https://udn.com/news/story/7240/9859929</p><p>[31]  資策會數位教育研究所，人才培訓課程　https://www.iiiedu.org.tw/course/</p><p>[32]  自強工業科學基金會，AI 課程　https://edu.tcfst.org.tw/web/tw/class/index_iframe.asp?stype=H26</p><p>[33]  iThome，恆逸「2027 年教育訓練手冊」（Google 快訊）　https://www.ithome.com.tw/pr/180141</p><p>[34]  Hahow 好學校，募資中課程　https://hahow.in/group</p><p>[35]  104 學習精靈，ChatGPT AI 職場全能實戰班　https://nabi.104.com.tw/course/lunglungai/ed8899cd-983c-4b84-883a-cd2f482a13a1</p><p>[36]  104 學習精靈，【104 talks】員工開始用 AI，主管該怎麼帶團隊　https://nabi.104.com.tw/course/104hr/3c05c210-521d-451f-9e6b-a3ae74471a55</p><p>[37]  中國生產力中心中區服務處，近期課程　https://tc.cpc.org.tw/</p><p>[38]  中國生產力中心高雄服務處，經營管理課程　https://kh.cpc.org.tw/college/content/4</p><p>[39]  臺北市政府，北市職能學院 116 年上半年職訓課程開放報名（Google 快訊）　https://www.gov.taipei/News_Content.aspx?n=F0DDAF49B89E9413&amp;sms=72544237BBE4C5F6&amp;s=9E56E9769BF6C775</p><p>[40]  自由時報，桃園失業者職訓班開放報名 AI 行銷課（Google 快訊）　https://news.ltn.com.tw/news/life/breakingnews/5632413</p><p>[41]  聯合新聞網，博弘雲端第三季財報　https://udn.com/news/story/7252/9852598</p><p>[42]  TechOrange，勤英科技 MixRoute 智慧路由　https://techorange.com/2026/11/02/elite-cloud-mixroute-smart-routing/</p><p>[43]  Cake，Aiworks 職缺（AI 駐點顧問）　https://www.cake.me/companies/aiworks/jobs</p><p>[44]  中華電信新聞稿，Gemini 超行：與 Google 拓展 AI 智慧生活生態圈　https://www.cht.com.tw/zh-tw/home/cht/messages/2026/1104-1520</p><p>[45]  經濟日報，叡揚資訊 C.ai 3.0（Google 快訊）　https://money.udn.com/money/story/11799/9850507</p><p>[46]  商業周刊，群環智行攜手 IBM Bob（Google 快訊）　https://www.businessweekly.com.tw/business/indep/1008112</p><p>[47]  電子工程專輯，Zoho 推進 Agentic AI 應用（Google 快訊）　https://www.eettaiwan.com/20261102np22-ai-competition-shifts-to-data-integration-as-zoho-advances-agentic-ai/</p><p>[48]  ETtoday AI 科技，dots 支援模型 GPT-6 Astra、Terra（Google 快訊）　https://ai.ettoday.net/news/3265602</p><p>[49]  INSIDE，ChatGPT 與 Codex 12 月起共用額度（Google 快訊）　https://www.inside.com.tw/article/42798-openai-chatgpt-codex-shared-usage-allowance-december-2026</p><p>[50]  OpenAI Help Center，ChatGPT release notes　https://help.openai.com/en/articles/6825453-chatgpt-release-notes</p><p>[51]  T客邦，ChatGPT 桌面版整合「聊天」與「工作」分頁（Google 快訊）　https://www.techbang.com/posts/134579-openai-chatgpt-desktop-merges-chat-work-tabs</p><p>[52]  OpenAI，GPT-6 Cyber　https://openai.com/index/introducing-gpt-6-cyber/</p><p>[53]  RFI，阿聯國營石油公司攜手 OpenAI 導入先進 AI 平台（Google 快訊）　https://www.rfi.fr/tw/%E8%B2%A1%E7%B6%93%E5%BF%AB%E8%A8%8A/20261102-%E9%98%BF%E8%81%AF%E5%9C%8B%E7%87%9F%E7%9F%B3%E6%B2%B9%E5%85%AC%E5%8F%B8%E6%94%9C%E6%89%8Bopenai-%E5%B0%8E%E5%85%A5%E5%85%88%E9%80%B2ai%E5%B9%B3%E5%8F%B0</p><p>[54]  鉅亨網，OpenAI 募資首筆 110 億美元到位（Google 快訊）　https://news.cnyes.com/news/id/6651838</p><p>[55]  Yahoo Finance，Uber 總裁 Jill Hazelbaker 加入 OpenAI　https://finance.yahoo.com/technology/ai/articles/uber-president-jill-hazelbaker-joins-204431583.html</p><p>[56]  OpenAI Help Center，OpenAI Academy courses　https://help.openai.com/en/articles/20001270-openai-academy-courses</p><p>[57]  OpenAI Help Center，Data residency and inference residency for ChatGPT　https://help.openai.com/en/articles/9903489-data-residency-and-inference-residency-for-chatgpt</p><p>[58]  OpenAI Partner Locator　https://openai.com/business/partners/locator/</p><p>[59]  vidIQ，彭彭的課程頻道統計　https://vidiq.com/youtube-stats/channel/@cwpeng-course/videos/</p><p>[60]  AutoLab，11/18 賴雨群短影音講座　https://autolab.cloud/events/yuqun-shortvideo-dm-funnel-1118</p><p>[61]  Castro，Podcast《每天學一點 AI》　https://castro.fm/podcast/25f90d6a-2f1a-41e8-8504-6c28e821893f</p><p>[62]  數位時代，亞東預拌總經理帶主管上課、鼓勵提案（Google 快訊）　https://fc.bnext.com.tw/articles/view/5018</p><p>[63]  KKTIX，Generative AI 年會製作委員會活動　https://blindegg.kktix.cc/</p><p>[64]  工商時報，中華軟體公會「百工百業 AI 服務列車」11/11 起四場　https://www.ctee.com.tw/news/20261107700443-431202</p><p>[65]  中央社訊息平台，115 資訊月暨臺灣教育科技展　https://www.cna.com.tw/postwrite/chi/449103</p><p>[66]  農業部，AI 增能共創智慧農業 2.0 說明會公告　https://www.moa.gov.tw/theme_data.php?theme=news&amp;sub_theme=hot&amp;id=10343</p><p>[67]  經濟日報，宏明工業攜手利蒼導入 AI 視覺檢測機器手臂（Google 快訊）　https://money.udn.com/money/story/5635/9853680</p><p>[68]  DIGITIMES，新代科技導入 AI 深化智慧製造（Google 快訊）　https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?cnlid=13&amp;cat=10&amp;id=0000773591_VG362NWR8C9XCP2YKFR3O</p><p>[69]  臺灣時報，全聯砸逾 40 億導入電子標籤　https://www.cdns.com.tw/articles/1484191</p><p>[70]  經濟日報，產發署推動 5G AI 智慧新零售　https://money.udn.com/money/story/11799/9860091</p><p>[71]  Newtalk，工研院 ESG×AI 助偏鄉小農　https://newtalk.tw/news/view/2026-11-06/1069766</p><p>[72]  聯合新聞網，法務部「三層蛋糕」自建 AI　https://udn.com/news/story/7315/9864334</p><p>[73]  AIF，2026 台灣媒體 AI 轉型報告　https://aif.tw/Document/2026-taiwan-media-ai-transformation-report.pdf</p><p>[74]  國立教育廣播電臺，北市自然 AI 課程包（Google 快訊）　https://www.ner.gov.tw/CultureNews/Content/26110311473404853/</p><p>[75]  ETtoday，台大 COOL AI 即時雙語字幕（Google 快訊）　https://www.ettoday.net/news/20261108/3267991.htm</p><p>[76]  Google 馬來西亞官方部落格，150 億美元投資　https://blog.google/intl/en-my/company-news/inside-google/google-investment-malaysia-digital-infrastructure-november-2026/</p><p>[77]  Google Blog，Gemini Omni 1.2 Flash　https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/</p><p>[78]  Google Workspace Updates，Gemini Omni 1.2 Flash 進入 Vids　https://workspaceupdates.googleblog.com/2026/11/gemini-omni-12-flash-now-in-vids-with-15second-generations-and-improved-quality.html</p><p>[79]  Google Cloud Blog，What's new with Google Cloud　https://cloud.google.com/blog/topics/inside-google-cloud/whats-new-google-cloud</p><p>[80]  AI Post Hub，Claude Marketplace 11 月新增 14 項合作產品　https://www.aiposthub.com/claude-marketplace-november-14-new-partner-products/</p><p>[81]  Claude Help Center，Release notes　https://support.claude.com/en/articles/12138966-release-notes</p><p>[82]  Claude Platform，API release notes　https://platform.claude.com/docs/en/release-notes/overview</p><p>[83]  Central Oregon Daily（Reuters），Coforge 加入 SpaceX 夥伴網路部署 Grok　https://www.centraloregondaily.com/news/consumer/indias-coforge-joins-spacex-partner-network-to-deploy-grok-ai</p><p>[84]  Dataconomy，Musk 稱 Grok 成本過高　https://dataconomy.com/2026/11/05/musk-says-grok-costs-are-unsustainably-high-as-users-hit/</p><p>[85]  xAI Docs，Release notes　https://docs.x.ai/developers/release-notes</p><p>[86]  The AI Innovator，Fiserv 因 AI 重組刪減 3,000 職位　https://theaiinnovator.com/fiserv-cuts-3000-jobs-ai-restructuring/</p><p>[87]  Microsoft Learn，Copilot 採用與上線指南（Ignite 2026 日期）　https://learn.microsoft.com/zh-tw/microsoft-365/copilot/enablement-resources</p><p>[88]  經濟部 iPAS，AI 應用規劃師考試資訊　https://ipd.nat.gov.tw/ipas/certification/AIAP/exam-info</p></div>
+    </div>
+  </div>
+
+  <!-- Citation Toast -->
+  <div id="cite-toast">
+    <span class="close-btn" onclick="document.getElementById('cite-toast').style.display='none'">✕</span>
+    <div id="cite-toast-body"></div>
+  </div>
+
+  <script id="report-state-script">
+    const defaultReportState = {"docId":"_AI_2026_11_08_docx","dateLabel":"2026/11/02–11/08","kicker":"台灣 AI 生態系訊號週報","heroTitle":"台灣 AI 生態系訊號週報 <span class=\"hl\">2026/11/02–11/08</span>","heroLead":"一句話：台灣企業 AI 部署速度全球領先（78% 已過試行），但只有 9% 資料準備好、27% 看到回報；同一週美股因期中選舉拋售 AI 股——客戶的問題從「要不要導入」變成「資料與成本怎麼管」，這正是導入顧問與講師群的下一個產品。","stats":[{"value":"36","unit":"則","label":"本期訊號"},{"value":"9","unit":"","label":"強／中／弱"},{"value":"19","unit":"門","label":"新開課程（競品）"},{"value":"12","unit":"位／團隊","label":"講師雷達人選"},{"value":"12","unit":"則","label":"產業訊號"},{"value":"8","unit":"個","label":"涵蓋產業"}],"statFootnote":"統計說明：本期訊號＝競爭對手、OpenAI、產業趨勢三張表的列數（背景列不計）。強＝簽約、新夥伴、具體導入數字或大型預算；中＝產品更新、開課、PoC、活動；弱＝評論、觀點或間接訊號。7 天前的事件只當背景，不列入統計。","takeaways":[],"trendsTitle":"五、AI 應用產業趨勢（金融醫療以外）","trends":[{"name":"1. 部署快、回報慢，資料成瓶頸（增強）","stat":"","body":"鄧白氏：台灣 78% 跨過試行（全球 64%），但回報 27%（南韓 44%），僅 9% 資料完全就緒<sup>[1][2]</sup>；CIO Insight：80.1% CIO 看好、只有 12.1% 認為已準備好<sup>[3]</sup>","imply":"上期「成效驗收壓力」再增強；推「資料就緒診斷 + ROI 追蹤」顧問包"},{"name":"2. 大企業進入 Agent 規模化與 token 管理（增強）","stat":"","body":"遠傳 700 個 Agent<sup>[4]</sup>；華碩 Claude 深度使用率 5%→36%、按量與訂閱分級<sup>[5]</sup>；亞東預拌逾千件提案<sup>[6]</sup>；OpenAI 12 月改以 token 計額度<sup>[7]</sup>","imply":"上期「組織改造」延伸到成本治理；新增「AI 預算與 token 管理」主管課"},{"name":"3. AI 治理進入董事會（新增）","stat":"","body":"AIA × 勤業眾信治理白皮書<sup>[8]</sup>；資誠：84% 增加資安預算、50% 最缺乏 AI 系統攻擊防備<sup>[9]</sup>；工研院眺望 2027 聚焦企業 AI 治理<sup>[10]</sup>","imply":"治理課要分層：董事會、主管、執行層；我們主攻主管與執行層"},{"name":"4. 公部門與法人免費課持續擴大（持平）","stat":"","body":"工研院免費 30 小時、100 人<sup>[11]</sup>；台南 118 場、7,700 人次<sup>[12]</sup>；Google 數位人才計畫近 4 萬名學員<sup>[13]</sup>；資策會公務 AI 種子師資班<sup>[14]</sup>","imply":"入門市場被免費課占滿；我們只賣第二階段（導入、陪跑、驗收）"},{"name":"5. Claude 在台用量與課程升溫（新增）","stat":"","body":"華碩全員開放 Claude<sup>[5]</sup>；ACCUPASS 2 門 Claude 課<sup>[15][16]</sup>；台大 Claude Cowork 班<sup>[17]</sup>；Claude 新手影片 54 萬觀看<sup>[18]</sup>","imply":"客戶會要求多平台比較；講師群要備好 ChatGPT × Claude 對照教材"},{"name":"6. 資本市場對 AI 投資信心動搖（新增，上期「算力競賽加速」轉弱）","stat":"","body":"11/5 費半跌 12.25%、那指跌 5.52%、一日蒸發 2.5 兆美元<sup>[19][20]</sup>；世界先進方略稱「好的警醒」<sup>[21]</sup>；Morgan Stanley 仍估每年約 1 兆美元支出<sup>[22]</sup>","imply":"客戶預算會更看回報；提案先談省多少、賺多少，再談功能"},{"name":"11/2","stat":"","body":"亞東預拌 524 名員工提出逾 1,000 件 AI 提案、採用率約八成，推廣逾 200 項應用；總經理帶主管上課、內訓約 10 位種子<sup>[62][6]</sup>","imply":"亞東預拌 524 名員工提出逾 1,000 件 AI 提案、採用率約八成，推廣逾 200 項應用；總經理帶主管上課、內訓約 10 位種子<sup>[62][6]</sup>"},{"name":"11/3","stat":"","body":"華碩 Genio 客服處理成本降至真人的 1%、郵件效率翻倍；全員 Claude 深度使用率 7 月 5% → 9 月 36%；輕度用戶按量、重度用戶訂閱<sup>[5]</sup>","imply":"華碩 Genio 客服處理成本降至真人的 1%、郵件效率翻倍；全員 Claude 深度使用率 7 月 5% → 9 月 36%；輕度用戶按量、重度用戶訂閱<sup>[5]</sup>"},{"name":"11/3","stat":"","body":"宏明工業迎 50 週年，與利蒼企業導入 AI 視覺檢測機器手臂<sup>[67]</sup>","imply":"宏明工業迎 50 週年，與利蒼企業導入 AI 視覺檢測機器手臂<sup>[67]</sup>"},{"name":"11/6","stat":"","body":"新代科技擴大全球產能布局，導入 AI 深化智慧製造<sup>[68]</sup>","imply":"新代科技擴大全球產能布局，導入 AI 深化智慧製造<sup>[68]</sup>"},{"name":"11/3","stat":"","body":"遠傳網路營運部門已建 700 個 Agent；「遠傳智靈」平台供採購、人資、財務、法務使用，供應商查詢校對效率提升近九成<sup>[4]</sup>","imply":"遠傳網路營運部門已建 700 個 Agent；「遠傳智靈」平台供採購、人資、財務、法務使用，供應商查詢校對效率提升近九成<sup>[4]</sup>"},{"name":"11/2","stat":"","body":"全聯投資逾 40 億元導入電子標籤，2027 年起大規模導入、2028 年全面完成；AI 代理購物先觀察、不急著導入<sup>[69]</sup>","imply":"全聯投資逾 40 億元導入電子標籤，2027 年起大規模導入、2028 年全面完成；AI 代理購物先觀察、不急著導入<sup>[69]</sup>"},{"name":"11/6","stat":"","body":"產發署在 ATT 4 FUN 導入 5G AI：異常事件誤報率低於 10%，AI 客服語音回覆 5 秒內<sup>[70]</sup>","imply":"產發署在 ATT 4 FUN 導入 5G AI：異常事件誤報率低於 10%，AI 客服語音回覆 5 秒內<sup>[70]</sup>"},{"name":"11/5","stat":"","body":"工研院在高雄辦「ESG×AI」活動，以生成式 AI 與 AR 協助小米酒、山茶、香菇等農業副產物高值化<sup>[71]</sup>","imply":"工研院在高雄辦「ESG×AI」活動，以生成式 AI 與 AR 協助小米酒、山茶、香菇等農業副產物高值化<sup>[71]</sup>"},{"name":"11/7","stat":"","body":"法務部以「三層蛋糕」自建 AI：共用算力池、法務專屬語言模型、各業務 RAG 應用，採三年計畫<sup>[72]</sup>","imply":"法務部以「三層蛋糕」自建 AI：共用算力池、法務專屬語言模型、各業務 RAG 應用，採三年計畫<sup>[72]</sup>"},{"name":"11/7","stat":"","body":"台南市勞工局 AI 系列講座累計 118 場、逾 7,700 人次<sup>[12]</sup>","imply":"台南市勞工局 AI 系列講座累計 118 場、逾 7,700 人次<sup>[12]</sup>"},{"name":"11/5","stat":"","body":"AIF《2026 台灣媒體 AI 轉型報告》：3 家編輯室導入案例，含每日蒐集數百則新聞的三階段「選題機器人」<sup>[73]</sup>","imply":"AIF《2026 台灣媒體 AI 轉型報告》：3 家編輯室導入案例，含每日蒐集數百則新聞的三階段「選題機器人」<sup>[73]</sup>"},{"name":"11/3、11/8","stat":"","body":"北市推「自然 AI 課程包、自然 AI 助理」助教師備課<sup>[74]</sup>；台大 COOL AI 課堂即時中英雙語字幕<sup>[75]</sup>","imply":"北市推「自然 AI 課程包、自然 AI 助理」助教師備課<sup>[74]</sup>；台大 COOL AI 課堂即時中英雙語字幕<sup>[75]</sup>"}],"vendors":[],"hubTabs":[{"key":"competitors","label":"競爭對手與導入商"},{"key":"openai","label":"OpenAI 與模型更新"},{"key":"calendar","label":"活動行事曆"},{"key":"cat_3","label":"三欄摘要"}],"intelData":{"competitors":[{"date":"11/2","org":"台灣人工智慧學校 × 勤業眾信","title":"「AIA 董事大講堂」並發布《企業人工智慧治理白皮書》，提出策略、組織、風險、人才四大支柱；AIA 產學長郭秉宸主張董事會把人才培育列為轉型核心投資<sup>[8]</sup>","desc":"","advice":"他們拿下「董事會」這一層；我們做部門主管到執行層的落地課，並把白皮書四支柱對應成交付清單","str":"mid"},{"date":"11/4 公告，11/26 開課","org":"工研院","title":"免費商業 AI 課程：30 小時（4 天 + 4 小時線上自學）、100 人，零售、餐飲、旅宿情境，用 Gemini、NotebookLM、SUNO、Nano Banana PRO，對應 iPAS 能力架構<sup>[11]</sup>","desc":"","advice":"免費課鎖定服務業；我們接在後面賣「導入陪跑 + ChatGPT Enterprise 試用」第二階段","str":"mid"},{"date":"11/5–11/6","org":"資策會","title":"完成軟體技術研究院與人工智慧研究院整併<sup>[30]</sup>；開辦「115 年公務 AI 應用課程種子師資培訓班」<sup>[14]</sup>；NT$0、30 小時 AI 工具自動化班台中 11/19 加開<sup>[31]</sup>","desc":"","advice":"公務種子師資是講師供給來源；同時準備公部門版「ChatGPT 安全使用」課去搶後段實作","str":"mid"},{"date":"11/14–12/5","org":"台大資訊系統訓練班","title":"李逸帆「AI Agent 開發與多智能體實作」11/14、600 分鐘、NT$4,500；陳柳君「Claude Cowork」12/5、600 分鐘、NT$4,500；彭兆蔚（彭彭）「AI 深度學習入門」12/2、1,800 分鐘、NT$6,500<sup>[17]</sup>","desc":"","advice":"個人班 10 小時約 NT$4,500；企業內訓報價要以「部門成果 + 後續陪跑」拉開價差","str":"mid"},{"date":"11/24–11/25","org":"自強工業科學基金會","title":"「運用 Gemini、NotebookLM 與 Felo 增進職場工作效能」11/24；「AI 行銷活動實戰：AI 生圖到 Vibe Coding」11/25<sup>[32]</sup>","desc":"","advice":"Google 工具課持續變多；準備「ChatGPT vs. Gemini 場景對照」講義","str":"mid"},{"date":"11/2","org":"恆逸教育訓練中心","title":"發布「2027 年教育訓練手冊」：Agentic AI、GitHub Copilot 安全開發（SSDLC）、Oracle AI Database 雙認證<sup>[33]</sup>","desc":"","advice":"原廠認證路線是他們的強項；我們主打「OpenAI Academy 徽章 + 實作專案」","str":"mid"},{"date":"雙 11 檔期","org":"Hahow／104 學習","title":"Hahow 高玉璁「從 Vibe Coding 到代理工程」募資 980%、Code Gym「AI Agent 投資系統」19,090%<sup>[34]</sup>；104「ChatGPT 職場全能實戰班」NT$3,300（原價 6,000，至 11/11）<sup>[35]</sup>；11/23 免費「員工開始用 AI，主管該怎麼帶團隊」<sup>[36]</sup>","desc":"","advice":"線上課持續壓價；我們不跟價，主打「主管帶團隊」企業版加成效報告","str":"mid"},{"date":"11/10–11/24","org":"中國生產力中心","title":"中區「AI 工作革命：15 種 AI 實戰心法」11/10、「AI 行銷企劃實戰」11/24<sup>[37]</sup>；高雄「從 Gemini 到 AI 代理工具」11/17、12/18<sup>[38]</sup>","desc":"","advice":"中南部企業課供給充足；我們以產業案例（製造、建材）切入中南部","str":"mid"},{"date":"11/6–11/7","org":"北市職能發展學院、桃園職訓","title":"北市 116 年上半年職訓開放報名，主打 AI 與永續<sup>[39]</sup>；桃園失業者職訓開 AI 視覺行銷班<sup>[40]</sup>","desc":"","advice":"職訓班以轉職為主，不直接競爭；可爭取擔任外聘講師","str":"weak"},{"date":"12/1–12/12","org":"ACCUPASS 課程商","title":"益思智庫「Claude AI 三階段實戰」24 小時線上直播（12 堂）<sup>[16]</sup>；星方向「Claude AI 初學者大師班」12/12 台南，早鳥 NT$1,399（原價 3,600）<sup>[15]</sup>","desc":"","advice":"Claude 課開始出現；我們推「ChatGPT × Claude 雙平台」課回應客戶比較需求","str":"mid"},{"date":"11/2","org":"博弘雲端","title":"Q3 營收 14.50 億元、年增 29.3%；稅後 2,900 萬、EPS 1.30；專業服務 8,671 萬、年增 113.7%，占 6%<sup>[41]</sup>","desc":"","advice":"服務收入翻倍，代表導入顧問需求真實存在；我們用「培訓 + 導入」組合價差異化","str":"strong"},{"date":"11/2","org":"勤英科技","title":"架構師王麒琨發表 MixRoute：單一 API 存取 250 多個模型，智慧路由平均省 20%～40% API 成本，開新台幣發票<sup>[42]</sup>","desc":"","advice":"勤英走 API 成本路線；我們在課程中加入「模型選擇與 token 成本」單元","str":"mid"},{"date":"本期查核","org":"Aiworks","title":"徵「AI 駐點顧問」，對應政府單位 AI 人才培育計畫，期間 2026/11/01–2028/03/31<sup>[43]</sup>","desc":"","advice":"Aiworks 已拿到公部門長約；我們避開正面競爭，主攻民間中型企業","str":"mid"},{"date":"11/4","org":"中華電信 × Google","title":"精采 5G 用戶享 Google AI Plus 首月或首年免費，活動至 2027/1/31；另推 AI Pro 5TB 年約方案<sup>[44]</sup>","desc":"","advice":"Gemini 經電信通路大量進入個人與中小企業；準備 ChatGPT 與 Gemini 的企業管理功能比較","str":"strong"},{"date":"11/5","org":"Google 台灣","title":"自 2018 年培訓逾 27 萬人；數位人才探索計畫今年近 4 萬名學員；代理商賦能計畫年底前逾 100 位夥伴取得認證；Career Certificates 逾 30 所大專響應<sup>[13]</sup>","desc":"","advice":"Google 用大量免費培訓建生態；我們的講師群要以企業實作深度區隔","str":"mid"},{"date":"11/2–11/3","org":"叡揚、群環智行、Zoho","title":"叡揚發表 C.ai 3.0 跨系統自主執行<sup>[45]</sup>；群環智行攜手 IBM Bob<sup>[46]</sup>；Zoho 推 Agentic AI 與資料整合<sup>[47]</sup>","desc":"","advice":"本土導入商都在講「跨系統 Agent」；我們以 ChatGPT Work 與連接器做示範課","str":"mid"}],"openai":[{"date":"11/4","org":"OpenAI 與模型更新","title":"Dots 對 Enterprise、Edu、Healthcare 正式開放；Admin 預覽至 11/18，之後預設開啟並開始計費；支援 EU 與 US 推論駐留，阿聯資料駐留工作區不提供<sup>[24][25]</sup>；支援 GPT-6 Astra、Terra<sup>[48]</sup>","desc":"","advice":"新課：「Dots 個人代理上手」；Admin 課加入 11/18 前的開關與計費設定","str":"mid"},{"date":"11/2 報導","org":"OpenAI 與模型更新","title":"12 月起 Plus、Pro、Business 的 ChatGPT 與 Codex 共用額度，改以 token 計算，Instant 不計入；各方案額度未公布<sup>[7][49]</sup>","desc":"","advice":"更新「方案選擇」與「Codex 入門」教材；新增「token 用量管理」單元","str":"mid"},{"date":"11/4","org":"OpenAI 與模型更新","title":"Images 2.6：產圖更快、編輯時保留細節，新增 GIF 製作與「儲存參考圖」<sup>[50]</sup>；桌面版合併「聊天」與「工作」分頁<sup>[51]</sup>","desc":"","advice":"更新行銷部門「AI 生圖」與「桌面版操作」講義","str":"mid"},{"date":"11/4","org":"OpenAI 與模型更新","title":"宣布收購 Pierre（Code Storage、Trees／Diffs 開源工具），將併入 Codex 的程式審查與版本控制<sup>[26]</sup>","desc":"","advice":"Codex 企業課加入「代理寫碼的 Git 流程與審查」章節","str":"strong"},{"date":"11/5","org":"OpenAI 與模型更新","title":"GPT-6 Cyber 提供給核准的 Daybreak Red 客戶；ExploitGym 48.5%（前代 32.1%），研究人員以此找出 948 個 Linux 核心漏洞利用<sup>[52]</sup>","desc":"","advice":"新課：「資安團隊的 AI 弱點驗證」，鎖定電子與電信業資安部","str":"mid"},{"date":"11/2","org":"OpenAI 與模型更新","title":"ADNOC 與 OpenAI、G42 簽多年合作，成為首家部署 OpenAI Frontier 的能源企業；ChatGPT Enterprise 已給逾 4 萬名員工<sup>[28][53]</sup>","desc":"","advice":"能源與石化業可用的案例；準備「Frontier 是什麼」說明頁","str":"strong"},{"date":"11/4–11/7","org":"OpenAI 與模型更新","title":"Brockman：企業客戶占營收過半，2027 年可能做好 IPO 準備<sup>[27]</sup>；新一輪募資首筆 110 億美元到位、估值 1.25 兆美元<sup>[54]</sup>；Uber 總裁 Hazelbaker 加入任企業事務長<sup>[55]</sup>","desc":"","advice":"客戶簡報更新 OpenAI 企業營收占比；強調企業版是主力產品","str":"strong"},{"date":"11/8 查核","org":"OpenAI 與模型更新","title":"Academy 課程免費，徽章不等於認證，未標示繁中<sup>[56]</sup>；資料駐留 10 個地區仍不含台灣<sup>[57]</sup>；Partner Locator 共 73 家，台灣仍只列 Aiworks（Advanced）<sup>[58]</sup>","desc":"","advice":"講師群先考 Academy 徽章；客戶問資料落地時，說明目前可選日本、新加坡、南韓","str":"weak"}],"calendar":[{"date":"11/11","org":"活動行事曆","title":"Generative AI 年會小聚：MCP／CLI／Plugin × 企業系統整合<sup>[63]</sup>","desc":"","advice":"","str":"mid"},{"date":"11/11 起","org":"活動行事曆","title":"百工百業 AI 服務列車四場（智慧製造、雲端、交通、資安）<sup>[64]</sup>","desc":"","advice":"","str":"mid"},{"date":"11/12–11/15","org":"活動行事曆","title":"115 資訊月暨臺灣教育科技展<sup>[65]</sup>","desc":"","advice":"","str":"mid"},{"date":"11/14","org":"活動行事曆","title":"AI Agent 開發與多智能體實作<sup>[17]</sup>","desc":"","advice":"","str":"mid"},{"date":"11/17、11/23","org":"活動行事曆","title":"AI 增能共創智慧農業 2.0 說明會<sup>[66]</sup>","desc":"","advice":"","str":"mid"},{"date":"11/18","org":"活動行事曆","title":"AI 短影音與 DM 漏斗免費講座（賴雨群）<sup>[60]</sup>","desc":"","advice":"","str":"mid"},{"date":"11/25","org":"活動行事曆","title":"2026 創新論壇「AI 進化企業競爭力」，遠傳井琪主講<sup>[4]</sup>","desc":"","advice":"","str":"mid"},{"date":"11/26 起","org":"活動行事曆","title":"工研院免費商業 AI 課程（30 小時）<sup>[11]</sup>","desc":"","advice":"","str":"mid"},{"date":"12/1–1/14","org":"活動行事曆","title":"Claude AI 三階段實戰 24H 直播<sup>[16]</sup>","desc":"","advice":"","str":"mid"},{"date":"12/12","org":"活動行事曆","title":"Claude AI 初學者運用大師班<sup>[15]</sup>","desc":"","advice":"","str":"mid"}],"cat_3":[{"date":"本期","org":"營建建材（亞東預拌）、製造（華碩、宏明、新代）、電信（遠傳 700 Agent、中華電信 × Google）、零售（全聯、ATT 4 FUN）、政府（法務部、台南勞工局）、媒體、教育、農業","title":"營建建材（亞東預拌）、製造（華碩、宏明、新代）、電信（遠傳 700 Agent、中華電信 × Google）、零售（全聯、ATT 4 FUN）、政府（法務部、台南勞工局）、媒體、教育、農業","desc":"","advice":"","str":"mid"}]},"radar":[{"name":"腦哥 Chill塊鏈（YouTube）","role":"Claude 新手教學","bio":"「Claude 新手完全攻略」54 萬 288 次觀看，居 LINE TODAY 時局整理的 YouTube AI 教學影片觀看榜第 1 名（統計 7/1–9/30，11/2 發布）<sup>[18]</sup>；訂閱數未能查得","next":"<sup>[18]</sup>"},{"name":"彭彭的課程／彭兆蔚（YouTube）","role":"Python、Codex、深度學習","bio":"訂閱 15.3 萬；近期熱門為 Codex 資安漏洞檢測與 Codex 網頁簡報實測<sup>[59]</sup>；12/2 台大訓練班「AI 深度學習入門」1,800 分鐘<sup>[17]</sup>","next":"<sup>[59][17]</sup>"},{"name":"3cTim哥生活日常（YouTube）","role":"手機 AI 應用、生活情境","bio":"「Gemini + Google 地圖手機版旅遊指令全攻略」10 萬 9,551 次觀看，進入同一榜單第 10 名<sup>[18]</sup>；訂閱數未能查得","next":"<sup>[18]</sup>"},{"name":"李逸帆","role":"多代理系統開發","bio":"台大資訊系統訓練班「AI Agent 開發與多智能體實作」講師，11/14 開課<sup>[17]</sup>","next":"<sup>[17]</sup>"},{"name":"陳柳君","role":"Claude、n8n 自動化","bio":"台大訓練班「Claude Cowork」與「n8n 自動化」講師，12/5 開課<sup>[17]</sup>","next":"<sup>[17]</sup>"},{"name":"賴雨群","role":"AI 短影音腳本到剪輯","bio":"阿峰老師 AI 顧問團隊的短影音講師，11/18 主講免費線上講座<sup>[60]</sup>","next":"<sup>[60]</sup>"},{"name":"王麒琨","role":"多模型 API、成本管理","bio":"勤英科技資深解決方案架構師，在 AI Innovation Day 發表 MixRoute 智慧路由<sup>[42]</sup>","next":"<sup>[42]</sup>"},{"name":"許崧庭博士","role":"勞工與中小企業 AI 普及","bio":"台南市勞工局 AI 系列講座講師，累計 118 場、逾 7,700 人次<sup>[12]</sup>","next":"<sup>[12]</sup>"},{"name":"李詩民（Podcast）","role":"一般工作者 AI 素養","bio":"AI 架構師、生成式 AI 講師；Podcast《每天學一點 AI》已出 37 集，11/3–11/7 每日更新<sup>[61]</sup>","next":"<sup>[61]</sup>"},{"name":"金崇仁","role":"傳產 AI 轉型、全員提案制","bio":"亞東預拌總經理，親自帶主管上 AI 課，524 名員工提出逾千件 AI 提案、採用率約八成<sup>[62][6]</sup>","next":"<sup>[62]</sup>"},{"name":"謝明志","role":"企業 AI 平台、token 管理","bio":"華碩技術長；7 月起全員開放 Claude，深度使用率從 5% 升到 36%，Genio 客服成本降至 1%<sup>[5]</sup>","next":"<sup>[5]</sup>"},{"name":"許顯隆 HANK","role":"Claude 入門教學","bio":"星方向教育學院「Claude AI 初學者大師班」講師，12/12 台南<sup>[15]</sup>","next":"<sup>[15]</sup>"}],"todos":[{"id":"t_0","text":"11/13 前：寄送 Dots 管理設定說明給既有 Enterprise／Edu 客戶，趕在 11/18 預設開啟與計費前完成<sup>[24][25]</sup>。"},{"id":"t_1","text":"11/11：帶講師參加 Generative AI 年會小聚與軟體公會 AI 列車首場，找講師與客戶<sup>[63][64]</sup>。"},{"id":"t_2","text":"11/20 前：推出半日「AI 資料就緒診斷」工作坊，以鄧白氏 9% 數據開場，向製造與電信客戶提案<sup>[2]</sup>。"},{"id":"t_3","text":"11/25：參加經濟日報 × 遠傳創新論壇，接觸遠傳智靈團隊與協辦企業<sup>[4]</sup>。"},{"id":"t_4","text":"11/30 前：聯絡彭彭、李逸帆、陳柳君、許崧庭、李詩民等至少 5 位新人選，安排試講<sup>[17][12][61]</sup>。"},{"id":"t_5","text":"12/1 前：改版「方案選擇」與「Codex 入門」教材，加入 token 額度制，並完成 ChatGPT × Claude 對照頁<sup>[7][81]</sup>。"}],"watchlist":["Dots 11/18 預設開啟後的客戶反應與計費方式<sup>[25]</sup>","ChatGPT 與 Codex 共用額度的各方案額度與生效日<sup>[49]</sup>","Microsoft Ignite（11/17–20）Copilot 新功能與定價<sup>[87]</sup>","美國各州資料中心政策調整與 AI 股後續走勢<sup>[20]</sup>","iPAS 11/7 考試後的成績公告與培訓需求<sup>[88]</sup>","OpenAI 資料駐留是否加入台灣；Certifications 是否開放繁中<sup>[57][56]</sup>"],"references":{"1":{"title":"自由時報，鄧白氏台灣企業 AI 動能指數（Google 快訊）","url":"https://ec.ltn.com.tw/article/breakingnews/5629697"},"2":{"title":"ETtoday 財經，台灣企業 AI 動能指數 Q4 為 57","url":"https://finance.ettoday.net/news/3266328"},"3":{"title":"CIO Taiwan，2027 CIO Insight（2）AI 就緒與效益","url":"https://www.cio.com.tw/121956/"},"4":{"title":"經濟日報，創新論壇 11 月 25 日登場／遠傳總座井琪","url":"https://money.udn.com/money/story/5648/9853057"},"5":{"title":"經濟日報，華碩技術長謝明志談 AI 務實派","url":"https://money.udn.com/money/story/5612/9853615"},"6":{"title":"數位時代，亞東預拌 200 個應用場景","url":"https://www.bnext.com.tw/article/92408/yatung-readymixed"},"7":{"title":"iThome，OpenAI 預計 12 月起合併 ChatGPT 與 Codex 使用額度（Google 快訊）","url":"https://www.ithome.com.tw/news/180133"},"8":{"title":"勤業眾信新聞稿，與台灣人工智慧學校發布《企業人工智慧治理白皮書》（Google 快訊）","url":"https://www.deloitte.com/tw/tc/about/press-room/pr20261102-tt.html"},"9":{"title":"資誠新聞稿，《2027 全球數位信任洞察報告》（Google 快訊）","url":"https://www.pwc.tw/zh/news/press-release/press-20261102.html"},"10":{"title":"MoneyDJ，工研院：2027 AI 趨勢聚焦企業 AI 治理與邊緣算力","url":"https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=307d84a0-72a0-401c-957a-dbf8c9bfe6e7"},"11":{"title":"蕃新聞，工研院免費商業 AI 課程 11 月 26 日開課（Google 快訊）","url":"https://n.yam.com/Article/20261104716984"},"12":{"title":"ETtoday，台南勞工局 AI 系列講座成果發表（Google 快訊）","url":"https://www.ettoday.net/news/20261107/3268166.htm"},"13":{"title":"Google 台灣官方部落格，AI 人才培育成果（Google 快訊）","url":"https://blog.google/intl/zh-tw/company-news/outreach-initiatives/ai-talent-upskilling-2026/"},"14":{"title":"資策會，115 年公務 AI 應用課程種子師資培訓班（全站公告）","url":"https://www.iii.org.tw/zh-TW/search"},"15":{"title":"ACCUPASS，Claude AI 初學者運用大師班（12/12 台南）","url":"https://www.accupass.com/event/2611020206541322118993"},"16":{"title":"ACCUPASS，Claude AI 三階段實戰應用 24H 線上直播課","url":"https://www.accupass.com/event/2611040751514329689860"},"17":{"title":"臺灣大學資訊系統訓練班，AI 課程列表","url":"https://train.csie.ntu.edu.tw/school/courses/?q"},"18":{"title":"LINE TODAY（時局），YouTube AI 教學影片觀看前 10 名","url":"https://today.line.me/tw/v3/article/gzp5Rq8"},"19":{"title":"中央社，美期中選舉引發 AI 投資疑慮，費半下跌 12.25%","url":"https://www.cna.com.tw/news/afe/202611060013.aspx"},"20":{"title":"中央社，美多州資料中心恐生變，那斯達克進入修正","url":"https://www.cna.com.tw/news/afe/202611060016.aspx"},"21":{"title":"工商時報，世界先進董座方略：算力需求成長不可逆","url":"https://www.ctee.com.tw/news/20261107700061-439901"},"22":{"title":"Yahoo Finance，Morgan Stanley CEO：每年 1 兆美元 AI 支出只是第二或第三局","url":"https://finance.yahoo.com/technology/ai/articles/morgan-stanley-ceo-ai-spend-162757868.html"},"23":{"title":"CIO Taiwan，2027 CIO Insight（4）科技採用（Google 快訊）","url":"https://www.cio.com.tw/121958/"},"24":{"title":"OpenAI Help Center，ChatGPT Enterprise and Edu release notes","url":"https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes"},"25":{"title":"ChatGPT Learn，What's new: November 2–6, 2026","url":"https://learn.chatgpt.com/docs/whats-new/november-2-6-2026"},"26":{"title":"OpenAI，OpenAI to acquire Pierre","url":"https://openai.com/index/openai-to-acquire-pierre/"},"27":{"title":"工商時報，OpenAI 總裁：企業客戶撐起過半營收（Google 快訊）","url":"https://www.ctee.com.tw/news/20261105701417-430704"},"28":{"title":"ADNOC 新聞稿，與 OpenAI、G42 簽署合作","url":"https://www.adnoc.ae/media-center/news/2026/11/ADNOC-Signs-Landmark-Partnership-Agreement-with-OpenAI"},"29":{"title":"Gartner 新聞稿，21% 客服主管因 AI 減少真人客服","url":"https://www.gartner.com/en/newsroom/press-releases/2026-11-05-gartner-survey-finds-21-percent-of-service-and-support-leaders-have-reduced-human-agent-headcount-because-of-ai"},"30":{"title":"經濟日報，資策會整併軟體技術研究院與人工智慧研究院","url":"https://udn.com/news/story/7240/9859929"},"31":{"title":"資策會數位教育研究所，人才培訓課程","url":"https://www.iiiedu.org.tw/course/"},"32":{"title":"自強工業科學基金會，AI 課程","url":"https://edu.tcfst.org.tw/web/tw/class/index_iframe.asp?stype=H26"},"33":{"title":"iThome，恆逸「2027 年教育訓練手冊」（Google 快訊）","url":"https://www.ithome.com.tw/pr/180141"},"34":{"title":"Hahow 好學校，募資中課程","url":"https://hahow.in/group"},"35":{"title":"104 學習精靈，ChatGPT AI 職場全能實戰班","url":"https://nabi.104.com.tw/course/lunglungai/ed8899cd-983c-4b84-883a-cd2f482a13a1"},"36":{"title":"104 學習精靈，【104 talks】員工開始用 AI，主管該怎麼帶團隊","url":"https://nabi.104.com.tw/course/104hr/3c05c210-521d-451f-9e6b-a3ae74471a55"},"37":{"title":"中國生產力中心中區服務處，近期課程","url":"https://tc.cpc.org.tw/"},"38":{"title":"中國生產力中心高雄服務處，經營管理課程","url":"https://kh.cpc.org.tw/college/content/4"},"39":{"title":"臺北市政府，北市職能學院 116 年上半年職訓課程開放報名（Google 快訊）","url":"https://www.gov.taipei/News_Content.aspx?n=F0DDAF49B89E9413&sms=72544237BBE4C5F6&s=9E56E9769BF6C775"},"40":{"title":"自由時報，桃園失業者職訓班開放報名 AI 行銷課（Google 快訊）","url":"https://news.ltn.com.tw/news/life/breakingnews/5632413"},"41":{"title":"聯合新聞網，博弘雲端第三季財報","url":"https://udn.com/news/story/7252/9852598"},"42":{"title":"TechOrange，勤英科技 MixRoute 智慧路由","url":"https://techorange.com/2026/11/02/elite-cloud-mixroute-smart-routing/"},"43":{"title":"Cake，Aiworks 職缺（AI 駐點顧問）","url":"https://www.cake.me/companies/aiworks/jobs"},"44":{"title":"中華電信新聞稿，Gemini 超行：與 Google 拓展 AI 智慧生活生態圈","url":"https://www.cht.com.tw/zh-tw/home/cht/messages/2026/1104-1520"},"45":{"title":"經濟日報，叡揚資訊 C.ai 3.0（Google 快訊）","url":"https://money.udn.com/money/story/11799/9850507"},"46":{"title":"商業周刊，群環智行攜手 IBM Bob（Google 快訊）","url":"https://www.businessweekly.com.tw/business/indep/1008112"},"47":{"title":"電子工程專輯，Zoho 推進 Agentic AI 應用（Google 快訊）","url":"https://www.eettaiwan.com/20261102np22-ai-competition-shifts-to-data-integration-as-zoho-advances-agentic-ai/"},"48":{"title":"ETtoday AI 科技，dots 支援模型 GPT-6 Astra、Terra（Google 快訊）","url":"https://ai.ettoday.net/news/3265602"},"49":{"title":"INSIDE，ChatGPT 與 Codex 12 月起共用額度（Google 快訊）","url":"https://www.inside.com.tw/article/42798-openai-chatgpt-codex-shared-usage-allowance-december-2026"},"50":{"title":"OpenAI Help Center，ChatGPT release notes","url":"https://help.openai.com/en/articles/6825453-chatgpt-release-notes"},"51":{"title":"T客邦，ChatGPT 桌面版整合「聊天」與「工作」分頁（Google 快訊）","url":"https://www.techbang.com/posts/134579-openai-chatgpt-desktop-merges-chat-work-tabs"},"52":{"title":"OpenAI，GPT-6 Cyber","url":"https://openai.com/index/introducing-gpt-6-cyber/"},"53":{"title":"RFI，阿聯國營石油公司攜手 OpenAI 導入先進 AI 平台（Google 快訊）","url":"https://www.rfi.fr/tw/%E8%B2%A1%E7%B6%93%E5%BF%AB%E8%A8%8A/20261102-%E9%98%BF%E8%81%AF%E5%9C%8B%E7%87%9F%E7%9F%B3%E6%B2%B9%E5%85%AC%E5%8F%B8%E6%94%9C%E6%89%8Bopenai-%E5%B0%8E%E5%85%A5%E5%85%88%E9%80%B2ai%E5%B9%B3%E5%8F%B0"},"54":{"title":"鉅亨網，OpenAI 募資首筆 110 億美元到位（Google 快訊）","url":"https://news.cnyes.com/news/id/6651838"},"55":{"title":"Yahoo Finance，Uber 總裁 Jill Hazelbaker 加入 OpenAI","url":"https://finance.yahoo.com/technology/ai/articles/uber-president-jill-hazelbaker-joins-204431583.html"},"56":{"title":"OpenAI Help Center，OpenAI Academy courses","url":"https://help.openai.com/en/articles/20001270-openai-academy-courses"},"57":{"title":"OpenAI Help Center，Data residency and inference residency for ChatGPT","url":"https://help.openai.com/en/articles/9903489-data-residency-and-inference-residency-for-chatgpt"},"58":{"title":"OpenAI Partner Locator","url":"https://openai.com/business/partners/locator/"},"59":{"title":"vidIQ，彭彭的課程頻道統計","url":"https://vidiq.com/youtube-stats/channel/@cwpeng-course/videos/"},"60":{"title":"AutoLab，11/18 賴雨群短影音講座","url":"https://autolab.cloud/events/yuqun-shortvideo-dm-funnel-1118"},"61":{"title":"Castro，Podcast《每天學一點 AI》","url":"https://castro.fm/podcast/25f90d6a-2f1a-41e8-8504-6c28e821893f"},"62":{"title":"數位時代，亞東預拌總經理帶主管上課、鼓勵提案（Google 快訊）","url":"https://fc.bnext.com.tw/articles/view/5018"},"63":{"title":"KKTIX，Generative AI 年會製作委員會活動","url":"https://blindegg.kktix.cc/"},"64":{"title":"工商時報，中華軟體公會「百工百業 AI 服務列車」11/11 起四場","url":"https://www.ctee.com.tw/news/20261107700443-431202"},"65":{"title":"中央社訊息平台，115 資訊月暨臺灣教育科技展","url":"https://www.cna.com.tw/postwrite/chi/449103"},"66":{"title":"農業部，AI 增能共創智慧農業 2.0 說明會公告","url":"https://www.moa.gov.tw/theme_data.php?theme=news&sub_theme=hot&id=10343"},"67":{"title":"經濟日報，宏明工業攜手利蒼導入 AI 視覺檢測機器手臂（Google 快訊）","url":"https://money.udn.com/money/story/5635/9853680"},"68":{"title":"DIGITIMES，新代科技導入 AI 深化智慧製造（Google 快訊）","url":"https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?cnlid=13&cat=10&id=0000773591_VG362NWR8C9XCP2YKFR3O"},"69":{"title":"臺灣時報，全聯砸逾 40 億導入電子標籤","url":"https://www.cdns.com.tw/articles/1484191"},"70":{"title":"經濟日報，產發署推動 5G AI 智慧新零售","url":"https://money.udn.com/money/story/11799/9860091"},"71":{"title":"Newtalk，工研院 ESG×AI 助偏鄉小農","url":"https://newtalk.tw/news/view/2026-11-06/1069766"},"72":{"title":"聯合新聞網，法務部「三層蛋糕」自建 AI","url":"https://udn.com/news/story/7315/9864334"},"73":{"title":"AIF，2026 台灣媒體 AI 轉型報告","url":"https://aif.tw/Document/2026-taiwan-media-ai-transformation-report.pdf"},"74":{"title":"國立教育廣播電臺，北市自然 AI 課程包（Google 快訊）","url":"https://www.ner.gov.tw/CultureNews/Content/26110311473404853/"},"75":{"title":"ETtoday，台大 COOL AI 即時雙語字幕（Google 快訊）","url":"https://www.ettoday.net/news/20261108/3267991.htm"},"76":{"title":"Google 馬來西亞官方部落格，150 億美元投資","url":"https://blog.google/intl/en-my/company-news/inside-google/google-investment-malaysia-digital-infrastructure-november-2026/"},"77":{"title":"Google Blog，Gemini Omni 1.2 Flash","url":"https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/"},"78":{"title":"Google Workspace Updates，Gemini Omni 1.2 Flash 進入 Vids","url":"https://workspaceupdates.googleblog.com/2026/11/gemini-omni-12-flash-now-in-vids-with-15second-generations-and-improved-quality.html"},"79":{"title":"Google Cloud Blog，What's new with Google Cloud","url":"https://cloud.google.com/blog/topics/inside-google-cloud/whats-new-google-cloud"},"80":{"title":"AI Post Hub，Claude Marketplace 11 月新增 14 項合作產品","url":"https://www.aiposthub.com/claude-marketplace-november-14-new-partner-products/"},"81":{"title":"Claude Help Center，Release notes","url":"https://support.claude.com/en/articles/12138966-release-notes"},"82":{"title":"Claude Platform，API release notes","url":"https://platform.claude.com/docs/en/release-notes/overview"},"83":{"title":"Central Oregon Daily（Reuters），Coforge 加入 SpaceX 夥伴網路部署 Grok","url":"https://www.centraloregondaily.com/news/consumer/indias-coforge-joins-spacex-partner-network-to-deploy-grok-ai"},"84":{"title":"Dataconomy，Musk 稱 Grok 成本過高","url":"https://dataconomy.com/2026/11/05/musk-says-grok-costs-are-unsustainably-high-as-users-hit/"},"85":{"title":"xAI Docs，Release notes","url":"https://docs.x.ai/developers/release-notes"},"86":{"title":"The AI Innovator，Fiserv 因 AI 重組刪減 3,000 職位","url":"https://theaiinnovator.com/fiserv-cuts-3000-jobs-ai-restructuring/"},"87":{"title":"Microsoft Learn，Copilot 採用與上線指南（Ignite 2026 日期）","url":"https://learn.microsoft.com/zh-tw/microsoft-365/copilot/enablement-resources"},"88":{"title":"經濟部 iPAS，AI 應用規劃師考試資訊","url":"https://ipd.nat.gov.tw/ipas/certification/AIAP/exam-info"}},"rawHtml":"<p><strong>台灣 AI 生態系訊號週報</strong></p><p><strong>導入顧問與講師群版</strong></p><p>涵蓋期間：2026/11/02–11/08　｜　出刊：2026/11/08</p><p>統計說明：本期訊號＝競爭對手、OpenAI、產業趨勢三張表的列數（背景列不計）。強＝簽約、新夥伴、具體導入數字或大型預算；中＝產品更新、開課、PoC、活動；弱＝評論、觀點或間接訊號。7 天前的事件只當背景，不列入統計。</p><table><thead><tr><th><p><strong>本期訊號</strong></p></th><th><p><strong>強／中／弱</strong></p></th><th><p><strong>新開課程（競品）</strong></p></th><th><p><strong>講師雷達人選</strong></p></th><th><p><strong>產業訊號</strong></p></th><th><p><strong>涵蓋產業</strong></p></th></tr><tr><th><p>36 則</p></th><th><p>9／24／3</p></th><th><p>19 門</p></th><th><p>12 位／團隊</p></th><th><p>12 則</p></th><th><p>8 個</p></th></tr></thead></table><h1><a id=\"_75fcv6e297vw\"></a><strong>本週台灣 AI 趨勢總結</strong></h1><p>一句話：台灣企業 AI 部署速度全球領先（78% 已過試行），但只有 9% 資料準備好、27% 看到回報；同一週美股因期中選舉拋售 AI 股——客戶的問題從「要不要導入」變成「資料與成本怎麼管」，這正是導入顧問與講師群的下一個產品。</p><table><thead><tr><th><p><strong>趨勢</strong></p></th><th><p><strong>本週證據（數字）</strong></p></th><th><p><strong>對導入顧問與講師群的意涵</strong></p></th></tr><tr><th><p>1. 部署快、回報慢，資料成瓶頸（增強）</p></th><th><p>鄧白氏：台灣 78% 跨過試行（全球 64%），但回報 27%（南韓 44%），僅 9% 資料完全就緒<sup>[1][2]</sup>；CIO Insight：80.1% CIO 看好、只有 12.1% 認為已準備好<sup>[3]</sup></p></th><th><p>上期「成效驗收壓力」再增強；推「資料就緒診斷 + ROI 追蹤」顧問包</p></th></tr><tr><th><p>2. 大企業進入 Agent 規模化與 token 管理（增強）</p></th><th><p>遠傳 700 個 Agent<sup>[4]</sup>；華碩 Claude 深度使用率 5%→36%、按量與訂閱分級<sup>[5]</sup>；亞東預拌逾千件提案<sup>[6]</sup>；OpenAI 12 月改以 token 計額度<sup>[7]</sup></p></th><th><p>上期「組織改造」延伸到成本治理；新增「AI 預算與 token 管理」主管課</p></th></tr><tr><th><p>3. AI 治理進入董事會（新增）</p></th><th><p>AIA × 勤業眾信治理白皮書<sup>[8]</sup>；資誠：84% 增加資安預算、50% 最缺乏 AI 系統攻擊防備<sup>[9]</sup>；工研院眺望 2027 聚焦企業 AI 治理<sup>[10]</sup></p></th><th><p>治理課要分層：董事會、主管、執行層；我們主攻主管與執行層</p></th></tr><tr><th><p>4. 公部門與法人免費課持續擴大（持平）</p></th><th><p>工研院免費 30 小時、100 人<sup>[11]</sup>；台南 118 場、7,700 人次<sup>[12]</sup>；Google 數位人才計畫近 4 萬名學員<sup>[13]</sup>；資策會公務 AI 種子師資班<sup>[14]</sup></p></th><th><p>入門市場被免費課占滿；我們只賣第二階段（導入、陪跑、驗收）</p></th></tr><tr><th><p>5. Claude 在台用量與課程升溫（新增）</p></th><th><p>華碩全員開放 Claude<sup>[5]</sup>；ACCUPASS 2 門 Claude 課<sup>[15][16]</sup>；台大 Claude Cowork 班<sup>[17]</sup>；Claude 新手影片 54 萬觀看<sup>[18]</sup></p></th><th><p>客戶會要求多平台比較；講師群要備好 ChatGPT × Claude 對照教材</p></th></tr><tr><th><p>6. 資本市場對 AI 投資信心動搖（新增，上期「算力競賽加速」轉弱）</p></th><th><p>11/5 費半跌 12.25%、那指跌 5.52%、一日蒸發 2.5 兆美元<sup>[19][20]</sup>；世界先進方略稱「好的警醒」<sup>[21]</sup>；Morgan Stanley 仍估每年約 1 兆美元支出<sup>[22]</sup></p></th><th><p>客戶預算會更看回報；提案先談省多少、賺多少，再談功能</p></th></tr></thead></table><h1><a id=\"_sz1pigko4qm\"></a><strong>本週三大重點</strong></h1><h2><a id=\"_jo07eiyamgu7\"></a><strong>1. 台企 AI 部署領先全球，但資料準備度拖住回報</strong></h2><ul><li>鄧白氏 Q4 台灣企業 AI 動能指數 57（Q2 高點 72）；78% 已跨過規劃試行、38% 進入營運化或代理式流程，高於全球 27%<sup>[2]</sup>。</li><li>只有 9% 資料完全就緒、57% 部分或未就緒；資料就緒者 77% 有明顯回報，部分就緒者只有 13%<sup>[2]</sup>。CIO Insight：34.3% 企業已有代理型 AI 上線，但只有 12.1% 認為已準備好規模化<sup>[23][3]</sup>。</li><li>正面案例：亞東預拌 524 人逾千件提案、採用約八成<sup>[6]</sup>；華碩 Genio 客服成本降到 1%<sup>[5]</sup>。</li><li>意涵：下一波需求是「資料整理 + 成效追蹤」。建議推半日「AI 資料就緒診斷」工作坊，產出部門資料清單與 ROI 指標表，作為導入案的前導。</li></ul><h2><a id=\"_dvvuq12ifrjk\"></a><strong>2. OpenAI 企業端：Dots 正式上線、額度改 token 計、收購 Pierre</strong></h2><ul><li>11/4 Dots 對 Enterprise、Edu、Healthcare 正式開放，11/18 起預設開啟並計費<sup>[24][25]</sup>。</li><li>12 月起 Plus、Pro、Business 的 ChatGPT 與 Codex 共用額度、改以 token 計算<sup>[7]</sup>；11/4 宣布收購 Pierre，強化 Codex 的版本控制與程式審查<sup>[26]</sup>。</li><li>Brockman：企業客戶已占營收過半<sup>[27]</sup>；ADNOC 成為首家部署 Frontier 的能源企業，ChatGPT Enterprise 覆蓋逾 4 萬名員工<sup>[28]</sup>。</li><li>意涵：11/18 前要先幫既有客戶的管理員做 Dots 設定；12 月前改版「方案選擇」與「Codex 入門」兩份教材。</li></ul><h2><a id=\"_bz7cwo4txff9\"></a><strong>3. AI 股大跌與裁員新聞並存，客戶更看重人力與回報</strong></h2><ul><li>11/5 美股因期中選舉擔憂資料中心受阻：費半跌 12.25%，創 2020 年 3 月以來最大單日跌幅<sup>[20]</sup>。</li><li>Gartner：21% 客服主管因 AI 減少人力，平均減 16.7%；但預測 2027 年前其中一半會回聘<sup>[29]</sup>。</li><li>世界先進方略：市場修正是「好的警醒」，AI 算力需求不可逆<sup>[21]</sup>。</li><li>意涵：客戶會擔心「導入後裁員」與「投資泡沫」。課程開場要先談人機分工與回報衡量，避免只談功能。</li></ul><h1><a id=\"_6nzgdkl7oap7\"></a><strong>一、競爭對手</strong></h1><h2><a id=\"_bj7n8y8wpjgm\"></a><strong>培訓機構與課程平台</strong></h2><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>機構</strong></p></th><th><p><strong>動作（課程、價格、時數、客戶）</strong></p></th><th><p><strong>強度</strong></p></th><th><p><strong>我方對策</strong></p></th></tr><tr><th><p>11/2</p></th><th><p>台灣人工智慧學校 × 勤業眾信</p></th><th><p>「AIA 董事大講堂」並發布《企業人工智慧治理白皮書》，提出策略、組織、風險、人才四大支柱；AIA 產學長郭秉宸主張董事會把人才培育列為轉型核心投資<sup>[8]</sup></p></th><th><p>中</p></th><th><p>他們拿下「董事會」這一層；我們做部門主管到執行層的落地課，並把白皮書四支柱對應成交付清單</p></th></tr><tr><th><p>11/4 公告，11/26 開課</p></th><th><p>工研院</p></th><th><p>免費商業 AI 課程：30 小時（4 天 + 4 小時線上自學）、100 人，零售、餐飲、旅宿情境，用 Gemini、NotebookLM、SUNO、Nano Banana PRO，對應 iPAS 能力架構<sup>[11]</sup></p></th><th><p>中</p></th><th><p>免費課鎖定服務業；我們接在後面賣「導入陪跑 + ChatGPT Enterprise 試用」第二階段</p></th></tr><tr><th><p>11/5–11/6</p></th><th><p>資策會</p></th><th><p>完成軟體技術研究院與人工智慧研究院整併<sup>[30]</sup>；開辦「115 年公務 AI 應用課程種子師資培訓班」<sup>[14]</sup>；NT$0、30 小時 AI 工具自動化班台中 11/19 加開<sup>[31]</sup></p></th><th><p>中</p></th><th><p>公務種子師資是講師供給來源；同時準備公部門版「ChatGPT 安全使用」課去搶後段實作</p></th></tr><tr><th><p>11/14–12/5</p></th><th><p>台大資訊系統訓練班</p></th><th><p>李逸帆「AI Agent 開發與多智能體實作」11/14、600 分鐘、NT$4,500；陳柳君「Claude Cowork」12/5、600 分鐘、NT$4,500；彭兆蔚（彭彭）「AI 深度學習入門」12/2、1,800 分鐘、NT$6,500<sup>[17]</sup></p></th><th><p>中</p></th><th><p>個人班 10 小時約 NT$4,500；企業內訓報價要以「部門成果 + 後續陪跑」拉開價差</p></th></tr><tr><th><p>11/24–11/25</p></th><th><p>自強工業科學基金會</p></th><th><p>「運用 Gemini、NotebookLM 與 Felo 增進職場工作效能」11/24；「AI 行銷活動實戰：AI 生圖到 Vibe Coding」11/25<sup>[32]</sup></p></th><th><p>中</p></th><th><p>Google 工具課持續變多；準備「ChatGPT vs. Gemini 場景對照」講義</p></th></tr><tr><th><p>11/2</p></th><th><p>恆逸教育訓練中心</p></th><th><p>發布「2027 年教育訓練手冊」：Agentic AI、GitHub Copilot 安全開發（SSDLC）、Oracle AI Database 雙認證<sup>[33]</sup></p></th><th><p>中</p></th><th><p>原廠認證路線是他們的強項；我們主打「OpenAI Academy 徽章 + 實作專案」</p></th></tr><tr><th><p>雙 11 檔期</p></th><th><p>Hahow／104 學習</p></th><th><p>Hahow 高玉璁「從 Vibe Coding 到代理工程」募資 980%、Code Gym「AI Agent 投資系統」19,090%<sup>[34]</sup>；104「ChatGPT 職場全能實戰班」NT$3,300（原價 6,000，至 11/11）<sup>[35]</sup>；11/23 免費「員工開始用 AI，主管該怎麼帶團隊」<sup>[36]</sup></p></th><th><p>中</p></th><th><p>線上課持續壓價；我們不跟價，主打「主管帶團隊」企業版加成效報告</p></th></tr><tr><th><p>11/10–11/24</p></th><th><p>中國生產力中心</p></th><th><p>中區「AI 工作革命：15 種 AI 實戰心法」11/10、「AI 行銷企劃實戰」11/24<sup>[37]</sup>；高雄「從 Gemini 到 AI 代理工具」11/17、12/18<sup>[38]</sup></p></th><th><p>中</p></th><th><p>中南部企業課供給充足；我們以產業案例（製造、建材）切入中南部</p></th></tr><tr><th><p>11/6–11/7</p></th><th><p>北市職能發展學院、桃園職訓</p></th><th><p>北市 116 年上半年職訓開放報名，主打 AI 與永續<sup>[39]</sup>；桃園失業者職訓開 AI 視覺行銷班<sup>[40]</sup></p></th><th><p>弱</p></th><th><p>職訓班以轉職為主，不直接競爭；可爭取擔任外聘講師</p></th></tr><tr><th><p>12/1–12/12</p></th><th><p>ACCUPASS 課程商</p></th><th><p>益思智庫「Claude AI 三階段實戰」24 小時線上直播（12 堂）<sup>[16]</sup>；星方向「Claude AI 初學者大師班」12/12 台南，早鳥 NT$1,399（原價 3,600）<sup>[15]</sup></p></th><th><p>中</p></th><th><p>Claude 課開始出現；我們推「ChatGPT × Claude 雙平台」課回應客戶比較需求</p></th></tr></thead></table><h2><a id=\"_dcahvm8uho1d\"></a><strong>導入商與原廠</strong></h2><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>機構</strong></p></th><th><p><strong>動作（課程、價格、時數、客戶）</strong></p></th><th><p><strong>強度</strong></p></th><th><p><strong>我方對策</strong></p></th></tr><tr><th><p>11/2</p></th><th><p>博弘雲端</p></th><th><p>Q3 營收 14.50 億元、年增 29.3%；稅後 2,900 萬、EPS 1.30；專業服務 8,671 萬、年增 113.7%，占 6%<sup>[41]</sup></p></th><th><p><strong>強</strong></p></th><th><p>服務收入翻倍，代表導入顧問需求真實存在；我們用「培訓 + 導入」組合價差異化</p></th></tr><tr><th><p>11/2</p></th><th><p>勤英科技</p></th><th><p>架構師王麒琨發表 MixRoute：單一 API 存取 250 多個模型，智慧路由平均省 20%～40% API 成本，開新台幣發票<sup>[42]</sup></p></th><th><p>中</p></th><th><p>勤英走 API 成本路線；我們在課程中加入「模型選擇與 token 成本」單元</p></th></tr><tr><th><p>本期查核</p></th><th><p>Aiworks</p></th><th><p>徵「AI 駐點顧問」，對應政府單位 AI 人才培育計畫，期間 2026/11/01–2028/03/31<sup>[43]</sup></p></th><th><p>中</p></th><th><p>Aiworks 已拿到公部門長約；我們避開正面競爭，主攻民間中型企業</p></th></tr><tr><th><p>11/4</p></th><th><p>中華電信 × Google</p></th><th><p>精采 5G 用戶享 Google AI Plus 首月或首年免費，活動至 2027/1/31；另推 AI Pro 5TB 年約方案<sup>[44]</sup></p></th><th><p><strong>強</strong></p></th><th><p>Gemini 經電信通路大量進入個人與中小企業；準備 ChatGPT 與 Gemini 的企業管理功能比較</p></th></tr><tr><th><p>11/5</p></th><th><p>Google 台灣</p></th><th><p>自 2018 年培訓逾 27 萬人；數位人才探索計畫今年近 4 萬名學員；代理商賦能計畫年底前逾 100 位夥伴取得認證；Career Certificates 逾 30 所大專響應<sup>[13]</sup></p></th><th><p>中</p></th><th><p>Google 用大量免費培訓建生態；我們的講師群要以企業實作深度區隔</p></th></tr><tr><th><p>11/2–11/3</p></th><th><p>叡揚、群環智行、Zoho</p></th><th><p>叡揚發表 C.ai 3.0 跨系統自主執行<sup>[45]</sup>；群環智行攜手 IBM Bob<sup>[46]</sup>；Zoho 推 Agentic AI 與資料整合<sup>[47]</sup></p></th><th><p>中</p></th><th><p>本土導入商都在講「跨系統 Agent」；我們以 ChatGPT Work 與連接器做示範課</p></th></tr></thead></table><p>註：SUHUL 本期無新動作；NobleProg 台灣頁面無標日期的新課，不列入統計。</p><h1><a id=\"_z02z1eq48ckb\"></a><strong>二、OpenAI 動向</strong></h1><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>更新</strong></p></th><th><p><strong>影響的教材或可開的新課</strong></p></th><th><p><strong>強度</strong></p></th></tr><tr><th><p>11/4</p></th><th><p>Dots 對 Enterprise、Edu、Healthcare 正式開放；Admin 預覽至 11/18，之後預設開啟並開始計費；支援 EU 與 US 推論駐留，阿聯資料駐留工作區不提供<sup>[24][25]</sup>；支援 GPT-6 Astra、Terra<sup>[48]</sup></p></th><th><p>新課：「Dots 個人代理上手」；Admin 課加入 11/18 前的開關與計費設定</p></th><th><p>中</p></th></tr><tr><th><p>11/2 報導</p></th><th><p>12 月起 Plus、Pro、Business 的 ChatGPT 與 Codex 共用額度，改以 token 計算，Instant 不計入；各方案額度未公布<sup>[7][49]</sup></p></th><th><p>更新「方案選擇」與「Codex 入門」教材；新增「token 用量管理」單元</p></th><th><p>中</p></th></tr><tr><th><p>11/4</p></th><th><p>Images 2.6：產圖更快、編輯時保留細節，新增 GIF 製作與「儲存參考圖」<sup>[50]</sup>；桌面版合併「聊天」與「工作」分頁<sup>[51]</sup></p></th><th><p>更新行銷部門「AI 生圖」與「桌面版操作」講義</p></th><th><p>中</p></th></tr><tr><th><p>11/4</p></th><th><p>宣布收購 Pierre（Code Storage、Trees／Diffs 開源工具），將併入 Codex 的程式審查與版本控制<sup>[26]</sup></p></th><th><p>Codex 企業課加入「代理寫碼的 Git 流程與審查」章節</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/5</p></th><th><p>GPT-6 Cyber 提供給核准的 Daybreak Red 客戶；ExploitGym 48.5%（前代 32.1%），研究人員以此找出 948 個 Linux 核心漏洞利用<sup>[52]</sup></p></th><th><p>新課：「資安團隊的 AI 弱點驗證」，鎖定電子與電信業資安部</p></th><th><p>中</p></th></tr><tr><th><p>11/2</p></th><th><p>ADNOC 與 OpenAI、G42 簽多年合作，成為首家部署 OpenAI Frontier 的能源企業；ChatGPT Enterprise 已給逾 4 萬名員工<sup>[28][53]</sup></p></th><th><p>能源與石化業可用的案例；準備「Frontier 是什麼」說明頁</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/4–11/7</p></th><th><p>Brockman：企業客戶占營收過半，2027 年可能做好 IPO 準備<sup>[27]</sup>；新一輪募資首筆 110 億美元到位、估值 1.25 兆美元<sup>[54]</sup>；Uber 總裁 Hazelbaker 加入任企業事務長<sup>[55]</sup></p></th><th><p>客戶簡報更新 OpenAI 企業營收占比；強調企業版是主力產品</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/8 查核</p></th><th><p>Academy 課程免費，徽章不等於認證，未標示繁中<sup>[56]</sup>；資料駐留 10 個地區仍不含台灣<sup>[57]</sup>；Partner Locator 共 73 家，台灣仍只列 Aiworks（Advanced）<sup>[58]</sup></p></th><th><p>講師群先考 Academy 徽章；客戶問資料落地時，說明目前可選日本、新加坡、南韓</p></th><th><p>弱</p></th></tr></thead></table><h1><a id=\"_tqggy4yfqgyb\"></a><strong>三、講師雷達</strong></h1><p>只列公開資訊中的公開身分與成就，不蒐集私人聯絡方式；本期名單已與歷史名單比對，均為首次收錄。</p><table><thead><tr><th><p><strong>人名或團隊</strong></p></th><th><p><strong>身分或成就</strong></p></th><th><p><strong>專長領域</strong></p></th><th><p><strong>來源</strong></p></th><th><p><strong>建議接觸方式</strong></p></th></tr><tr><th><p>腦哥 Chill塊鏈（YouTube）</p></th><th><p>「Claude 新手完全攻略」54 萬 288 次觀看，居 LINE TODAY 時局整理的 YouTube AI 教學影片觀看榜第 1 名（統計 7/1–9/30，11/2 發布）<sup>[18]</sup>；訂閱數未能查得</p></th><th><p>Claude 新手教學</p></th><th><p><sup>[18]</sup></p></th><th><p>邀請合拍「Claude vs. ChatGPT」對照影片</p></th></tr><tr><th><p>彭彭的課程／彭兆蔚（YouTube）</p></th><th><p>訂閱 15.3 萬；近期熱門為 Codex 資安漏洞檢測與 Codex 網頁簡報實測<sup>[59]</sup>；12/2 台大訓練班「AI 深度學習入門」1,800 分鐘<sup>[17]</sup></p></th><th><p>Python、Codex、深度學習</p></th><th><p><sup>[59][17]</sup></p></th><th><p>邀請主講工程師 Codex 企業班</p></th></tr><tr><th><p>3cTim哥生活日常（YouTube）</p></th><th><p>「Gemini + Google 地圖手機版旅遊指令全攻略」10 萬 9,551 次觀看，進入同一榜單第 10 名<sup>[18]</sup>；訂閱數未能查得</p></th><th><p>手機 AI 應用、生活情境</p></th><th><p><sup>[18]</sup></p></th><th><p>邀請做旅宿觀光業的「手機 AI」短講</p></th></tr><tr><th><p>李逸帆</p></th><th><p>台大資訊系統訓練班「AI Agent 開發與多智能體實作」講師，11/14 開課<sup>[17]</sup></p></th><th><p>多代理系統開發</p></th><th><p><sup>[17]</sup></p></th><th><p>經訓練班邀請試講 Agent 技術課</p></th></tr><tr><th><p>陳柳君</p></th><th><p>台大訓練班「Claude Cowork」與「n8n 自動化」講師，12/5 開課<sup>[17]</sup></p></th><th><p>Claude、n8n 自動化</p></th><th><p><sup>[17]</sup></p></th><th><p>邀請合開「雙平台自動化」課</p></th></tr><tr><th><p>賴雨群</p></th><th><p>阿峰老師 AI 顧問團隊的短影音講師，11/18 主講免費線上講座<sup>[60]</sup></p></th><th><p>AI 短影音腳本到剪輯</p></th><th><p><sup>[60]</sup></p></th><th><p>邀請擔任行銷部門短影音課講師</p></th></tr><tr><th><p>王麒琨</p></th><th><p>勤英科技資深解決方案架構師，在 AI Innovation Day 發表 MixRoute 智慧路由<sup>[42]</sup></p></th><th><p>多模型 API、成本管理</p></th><th><p><sup>[42]</sup></p></th><th><p>邀請在技術社群活動對談 token 成本</p></th></tr><tr><th><p>許崧庭博士</p></th><th><p>台南市勞工局 AI 系列講座講師，累計 118 場、逾 7,700 人次<sup>[12]</sup></p></th><th><p>勞工與中小企業 AI 普及</p></th><th><p><sup>[12]</sup></p></th><th><p>邀請主講南部中小企業入門班</p></th></tr><tr><th><p>李詩民（Podcast）</p></th><th><p>AI 架構師、生成式 AI 講師；Podcast《每天學一點 AI》已出 37 集，11/3–11/7 每日更新<sup>[61]</sup></p></th><th><p>一般工作者 AI 素養</p></th><th><p><sup>[61]</sup></p></th><th><p>邀請擔任 Podcast 對談或企業講座嘉賓</p></th></tr><tr><th><p>金崇仁</p></th><th><p>亞東預拌總經理，親自帶主管上 AI 課，524 名員工提出逾千件 AI 提案、採用率約八成<sup>[62][6]</sup></p></th><th><p>傳產 AI 轉型、全員提案制</p></th><th><p><sup>[62]</sup></p></th><th><p>邀請擔任主管班案例分享講者</p></th></tr><tr><th><p>謝明志</p></th><th><p>華碩技術長；7 月起全員開放 Claude，深度使用率從 5% 升到 36%，Genio 客服成本降至 1%<sup>[5]</sup></p></th><th><p>企業 AI 平台、token 管理</p></th><th><p><sup>[5]</sup></p></th><th><p>邀請在 CIO 圓桌分享 token 分級管理</p></th></tr><tr><th><p>許顯隆 HANK</p></th><th><p>星方向教育學院「Claude AI 初學者大師班」講師，12/12 台南<sup>[15]</sup></p></th><th><p>Claude 入門教學</p></th><th><p><sup>[15]</sup></p></th><th><p>觀察授課評價後邀請試講南部場</p></th></tr></thead></table><p>舊名單動態：林哲緯－台大「n8n × AI Agents」11/11、12/9 兩梯（900 分鐘、NT$4,500）<sup>[17]</sup>；阿峰老師－11/18 與賴雨群合開免費短影音講座<sup>[60]</sup>。</p><h1><a id=\"_hss7qwhx3jbb\"></a><strong>四、活動與開課行事曆</strong></h1><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>活動</strong></p></th><th><p><strong>主辦</strong></p></th><th><p><strong>地點或線上</strong></p></th><th><p><strong>用途</strong></p></th></tr><tr><th><p>11/11</p></th><th><p>Generative AI 年會小聚：MCP／CLI／Plugin × 企業系統整合<sup>[63]</sup></p></th><th><p>Generative AI 年會製作委員會</p></th><th><p>見活動頁</p></th><th><p>招募講師</p></th></tr><tr><th><p>11/11 起</p></th><th><p>百工百業 AI 服務列車四場（智慧製造、雲端、交通、資安）<sup>[64]</sup></p></th><th><p>中華軟體公會</p></th><th><p>見活動頁</p></th><th><p>找客戶</p></th></tr><tr><th><p>11/12–11/15</p></th><th><p>115 資訊月暨臺灣教育科技展<sup>[65]</sup></p></th><th><p>資訊月主辦單位</p></th><th><p>台北世貿一館</p></th><th><p>找客戶</p></th></tr><tr><th><p>11/14</p></th><th><p>AI Agent 開發與多智能體實作<sup>[17]</sup></p></th><th><p>台大資訊系統訓練班</p></th><th><p>台北</p></th><th><p>觀察競品</p></th></tr><tr><th><p>11/17、11/23</p></th><th><p>AI 增能共創智慧農業 2.0 說明會<sup>[66]</sup></p></th><th><p>農業部</p></th><th><p>視訊／農業部</p></th><th><p>找客戶</p></th></tr><tr><th><p>11/18</p></th><th><p>AI 短影音與 DM 漏斗免費講座（賴雨群）<sup>[60]</sup></p></th><th><p>AutoLab（阿峰老師）</p></th><th><p>線上</p></th><th><p>招募講師</p></th></tr><tr><th><p>11/25</p></th><th><p>2026 創新論壇「AI 進化企業競爭力」，遠傳井琪主講<sup>[4]</sup></p></th><th><p>經濟日報、遠傳</p></th><th><p>台北</p></th><th><p>找客戶</p></th></tr><tr><th><p>11/26 起</p></th><th><p>工研院免費商業 AI 課程（30 小時）<sup>[11]</sup></p></th><th><p>工研院</p></th><th><p>台北＋線上</p></th><th><p>觀察競品</p></th></tr><tr><th><p>12/1–1/14</p></th><th><p>Claude AI 三階段實戰 24H 直播<sup>[16]</sup></p></th><th><p>益思智庫</p></th><th><p>線上</p></th><th><p>觀察競品</p></th></tr><tr><th><p>12/12</p></th><th><p>Claude AI 初學者運用大師班<sup>[15]</sup></p></th><th><p>星方向教育學院</p></th><th><p>台南</p></th><th><p>招募講師</p></th></tr></thead></table><h1><a id=\"_xw7uqqn9hncv\"></a><strong>五、AI 應用產業趨勢（金融醫療以外）</strong></h1><p>只列本期（11/02–11/08）有具體數字或動作的產業訊號。</p><table><thead><tr><th><p><strong>日期</strong></p></th><th><p><strong>產業</strong></p></th><th><p><strong>訊號（含數字）</strong></p></th><th><p><strong>對導入顧問／講師群的課程商機</strong></p></th><th><p><strong>強度</strong></p></th></tr><tr><th><p>11/2</p></th><th><p>營建（建材）</p></th><th><p>亞東預拌 524 名員工提出逾 1,000 件 AI 提案、採用率約八成，推廣逾 200 項應用；總經理帶主管上課、內訓約 10 位種子<sup>[62][6]</sup></p></th><th><p>「全員 AI 提案制」工作坊 + 種子培訓，賣給傳產總經理室</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/3</p></th><th><p>製造（電子）</p></th><th><p>華碩 Genio 客服處理成本降至真人的 1%、郵件效率翻倍；全員 Claude 深度使用率 7 月 5% → 9 月 36%；輕度用戶按量、重度用戶訂閱<sup>[5]</sup></p></th><th><p>「token 分級與 AI 預算管理」CIO 課，賣給電子業資訊部</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/3</p></th><th><p>製造（傳產）</p></th><th><p>宏明工業迎 50 週年，與利蒼企業導入 AI 視覺檢測機器手臂<sup>[67]</sup></p></th><th><p>「老師傅知識 AI 化」課，賣給中部金屬加工廠</p></th><th><p>中</p></th></tr><tr><th><p>11/6</p></th><th><p>製造（設備）</p></th><th><p>新代科技擴大全球產能布局，導入 AI 深化智慧製造<sup>[68]</sup></p></th><th><p>工具機業「AI 客服與技術文件助理」課</p></th><th><p>弱</p></th></tr><tr><th><p>11/3</p></th><th><p>電信</p></th><th><p>遠傳網路營運部門已建 700 個 Agent；「遠傳智靈」平台供採購、人資、財務、法務使用，供應商查詢校對效率提升近九成<sup>[4]</sup></p></th><th><p>「後勤部門 Agent 化」案例課，賣給電信與大型服務業</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/2</p></th><th><p>零售</p></th><th><p>全聯投資逾 40 億元導入電子標籤，2027 年起大規模導入、2028 年全面完成；AI 代理購物先觀察、不急著導入<sup>[69]</sup></p></th><th><p>「零售門市資料 + AI 補貨」課，賣給連鎖通路營運部</p></th><th><p><strong>強</strong></p></th></tr><tr><th><p>11/6</p></th><th><p>零售（商場）</p></th><th><p>產發署在 ATT 4 FUN 導入 5G AI：異常事件誤報率低於 10%，AI 客服語音回覆 5 秒內<sup>[70]</sup></p></th><th><p>商場「AI 客服與安全管理」課</p></th><th><p>中</p></th></tr><tr><th><p>11/5</p></th><th><p>農業</p></th><th><p>工研院在高雄辦「ESG×AI」活動，以生成式 AI 與 AR 協助小米酒、山茶、香菇等農業副產物高值化<sup>[71]</sup></p></th><th><p>農會與農企業「生成式 AI 行銷」課</p></th><th><p>中</p></th></tr><tr><th><p>11/7</p></th><th><p>政府（法務）</p></th><th><p>法務部以「三層蛋糕」自建 AI：共用算力池、法務專屬語言模型、各業務 RAG 應用，採三年計畫<sup>[72]</sup></p></th><th><p>公部門「RAG 與資料治理」課，賣給中央部會資訊單位</p></th><th><p>中</p></th></tr><tr><th><p>11/7</p></th><th><p>政府（勞政）</p></th><th><p>台南市勞工局 AI 系列講座累計 118 場、逾 7,700 人次<sup>[12]</sup></p></th><th><p>地方政府「勞工 AI 普及」講師派遣</p></th><th><p>中</p></th></tr><tr><th><p>11/5</p></th><th><p>媒體</p></th><th><p>AIF《2026 台灣媒體 AI 轉型報告》：3 家編輯室導入案例，含每日蒐集數百則新聞的三階段「選題機器人」<sup>[73]</sup></p></th><th><p>「編輯室 AI 工作流」課，賣給地方與網路媒體</p></th><th><p>中</p></th></tr><tr><th><p>11/3、11/8</p></th><th><p>教育</p></th><th><p>北市推「自然 AI 課程包、自然 AI 助理」助教師備課<sup>[74]</sup>；台大 COOL AI 課堂即時中英雙語字幕<sup>[75]</sup></p></th><th><p>教師與大學行政「ChatGPT Edu」研習</p></th><th><p>中</p></th></tr></thead></table><h1><a id=\"_nqlerte49mpy\"></a><strong>六、大廠動態：新功能、新結盟、新發布</strong></h1><h2><a id=\"_uuonevngoblt\"></a><strong>Google</strong></h2><ul><li>馬來西亞投資 150 億美元：11/4 宣布 2027–2028 年投入資料中心等數位基礎建設<sup>[76]</sup>。意涵：東南亞算力就近擴充，客戶談資料落地時多一個 Google 選項。</li><li>Gemini Omni 1.2 Flash：11/5 推出，影片可生成 15 秒、成本更低，並進入 Google Vids<sup>[77][78]</sup>。意涵：行銷影音課要加入 Gemini 與 ChatGPT 的生成對照。</li><li>A5X 正式上線：搭載 NVIDIA Vera Rubin NVL72 的 A5X 實例 GA；另有 Model Armor 防提示注入的技術講座<sup>[79]</sup>。意涵：AI 資安課可用 Model Armor 示範防護層。</li></ul><h2><a id=\"_t4a8qmlzr6nb\"></a><strong>Anthropic</strong></h2><ul><li>Claude Marketplace 新增 14 項合作產品：11/4 加入資安、代理觀測、創作與生產力工具<sup>[80]</sup>。意涵：Claude 生態擴大，企業評估會更常拿來和 ChatGPT 比。</li><li>Enterprise 管理功能：11/5 推出安全中心、inference hooks 與集中管理；11/6 專案可用成本代碼標記花費（beta）；Console IP 白名單每組織最多 1,000 筆<sup>[81][82]</sup>。意涵：Admin 課要加入跨平台的成本與權限管理比較。</li><li>API 新功能：11/2 Messages API 對話串（伺服器端保存，最後請求後 5 分鐘到期）；11/3 Mythos 5、Opus 4.7、Sonnet 4.6 生成文字加上浮水印<sup>[82]</sup>。意涵：AI 治理課可加入「AI 生成內容標記」單元。</li></ul><h2><a id=\"_1994bki104dn\"></a><strong>xAI（Grok）</strong></h2><ul><li>Coforge 加入夥伴網路：11/5 印度 IT 服務商 Coforge 加入 SpaceX 夥伴網路，為企業部署 Grok 工具<sup>[83]</sup>。意涵：Grok 開始走 SI 通路，但台灣尚未見導入商。</li><li>Musk 稱成本過高：11/5 表示 Grok 成本「高到不可持續」，用戶頻撞用量上限<sup>[84]</sup>。意涵：教材中 Grok 仍放「觀察」欄，不建議企業主力採用。</li><li>圖像模型調整：11/2 grok-imagine-image-quality 退役，改由較低價的 2.0-low 承接，請求不需修改<sup>[85]</sup>。意涵：影響小，只需更新 API 比較表。</li></ul><p>OpenAI：Dots 正式上線、額度改 token 計、收購 Pierre、企業營收過半，詳見二。</p><h1><a id=\"_y3hdeulrrscp\"></a><strong>七、AI 權威觀點與 AI 驅動決策</strong></h1><p>本週風向：資本市場對 AI 投資踩煞車，但企業端仍在擴大使用——爭論焦點從「會不會泡沫」轉到「回報與人力怎麼算」。</p><h2><a id=\"_kkf8mcnshq94\"></a><strong>權威觀點</strong></h2><ul><li>世界先進董事長方略：11/6 法說會稱選後修正是「好的警醒」，「沒有人說不需要 AI 的算力」，需求成長不可逆<sup>[21]</sup>。意涵：台灣產業界仍看長期，企業導入預算不至於急凍。</li><li>Morgan Stanley 執行長 Ted Pick：AI 支出約每年 1 兆美元，「只是第二或第三局」；未來 15～30 年需 10～15 兆美元，但「不是每個專案都會回本」<sup>[22]</sup>。意涵：提案要能說明單一專案的回本邏輯。</li><li>資誠（台灣）：《2027 全球數位信任洞察報告》3,934 位主管中，84% 增加資安預算，50% 認為最缺乏的是對 AI 系統攻擊的防備，只有 22% 願讓 AI 未經審核自主防禦<sup>[9]</sup>。意涵：「AI 資安與代理權限」可作為獨立課程。</li></ul><h2><a id=\"_a7gmpcgf9kvm\"></a><strong>AI 驅動決策</strong></h2><ul><li>資策會（台灣）：整併軟體技術研究院與人工智慧研究院，保留「人工智慧研究院」名稱，串聯研發到應用落地<sup>[30]</sup>。意涵：法人加速商品化，未來在企業導入市場會更積極。</li><li>Gartner：275 位客服主管中 21% 已因 AI 減少真人客服，平均減 16.7%；45% 凍結招聘；預測 2027 年前其中一半會回聘<sup>[29]</sup>。意涵：客服 AI 專案要附「人力重新配置」計畫。</li><li>Fiserv：6 月以來刪減約 3,000 個員工與約聘職位，同時擴大 AI 使用與重組<sup>[86]</sup>。意涵：金融科技以外的服務業也會被問「AI 會不會裁員」，課程要處理員工焦慮。</li></ul><h1><a id=\"_9bu42xnm4aqb\"></a><strong>三欄摘要</strong></h1><table><thead><tr><th><p><strong>誰在開課搶學員</strong></p></th><th><p><strong>哪些產業正在導入</strong></p></th><th><p><strong>誰在找培訓夥伴</strong></p></th></tr><tr><th><p>工研院（免費 30 小時商業 AI 課）、資策會（NT$0 班加開、公務種子師資）、台大訓練班（Agent、Claude Cowork、深度學習）、自強、CPC、104 與 Hahow（雙 11 壓價）、ACCUPASS 的 Claude 課</p></th><th><p>營建建材（亞東預拌）、製造（華碩、宏明、新代）、電信（遠傳 700 Agent、中華電信 × Google）、零售（全聯、ATT 4 FUN）、政府（法務部、台南勞工局）、媒體、教育、農業</p></th><th><p>中華軟體公會 AI 列車、經濟日報 × 遠傳創新論壇、地方政府勞政與職訓單位、Google 台灣（代理商賦能）、資策會（公務 AI 種子師資）</p></th></tr></thead></table><h1><a id=\"_5hrx2xyp9g0m\"></a><strong>建議行動清單</strong></h1><ul><li>11/13 前：寄送 Dots 管理設定說明給既有 Enterprise／Edu 客戶，趕在 11/18 預設開啟與計費前完成<sup>[24][25]</sup>。</li><li>11/11：帶講師參加 Generative AI 年會小聚與軟體公會 AI 列車首場，找講師與客戶<sup>[63][64]</sup>。</li><li>11/20 前：推出半日「AI 資料就緒診斷」工作坊，以鄧白氏 9% 數據開場，向製造與電信客戶提案<sup>[2]</sup>。</li><li>11/25：參加經濟日報 × 遠傳創新論壇，接觸遠傳智靈團隊與協辦企業<sup>[4]</sup>。</li><li>11/30 前：聯絡彭彭、李逸帆、陳柳君、許崧庭、李詩民等至少 5 位新人選，安排試講<sup>[17][12][61]</sup>。</li><li>12/1 前：改版「方案選擇」與「Codex 入門」教材，加入 token 額度制，並完成 ChatGPT × Claude 對照頁<sup>[7][81]</sup>。</li></ul><h1><a id=\"_kubuwyge7idf\"></a><strong>下週觀察清單</strong></h1><ul><li>Dots 11/18 預設開啟後的客戶反應與計費方式<sup>[25]</sup></li><li>ChatGPT 與 Codex 共用額度的各方案額度與生效日<sup>[49]</sup></li><li>Microsoft Ignite（11/17–20）Copilot 新功能與定價<sup>[87]</sup></li><li>美國各州資料中心政策調整與 AI 股後續走勢<sup>[20]</sup></li><li>iPAS 11/7 考試後的成績公告與培訓需求<sup>[88]</sup></li><li>OpenAI 資料駐留是否加入台灣；Certifications 是否開放繁中<sup>[57][56]</sup></li></ul><h1><a id=\"_asma6js6fl8l\"></a><strong>資料來源</strong></h1><p>本期組成：Google 快訊 32 封、222 則連結（解出真實網址並去重後 218 則），採用 25 則；自行搜尋 63 則；共 88 個來源。所有連結於 2026/11/08 讀取。</p><p>[1]  自由時報，鄧白氏台灣企業 AI 動能指數（Google 快訊）　https://ec.ltn.com.tw/article/breakingnews/5629697</p><p>[2]  ETtoday 財經，台灣企業 AI 動能指數 Q4 為 57　https://finance.ettoday.net/news/3266328</p><p>[3]  CIO Taiwan，2027 CIO Insight（2）AI 就緒與效益　https://www.cio.com.tw/121956/</p><p>[4]  經濟日報，創新論壇 11 月 25 日登場／遠傳總座井琪　https://money.udn.com/money/story/5648/9853057</p><p>[5]  經濟日報，華碩技術長謝明志談 AI 務實派　https://money.udn.com/money/story/5612/9853615</p><p>[6]  數位時代，亞東預拌 200 個應用場景　https://www.bnext.com.tw/article/92408/yatung-readymixed</p><p>[7]  iThome，OpenAI 預計 12 月起合併 ChatGPT 與 Codex 使用額度（Google 快訊）　https://www.ithome.com.tw/news/180133</p><p>[8]  勤業眾信新聞稿，與台灣人工智慧學校發布《企業人工智慧治理白皮書》（Google 快訊）　https://www.deloitte.com/tw/tc/about/press-room/pr20261102-tt.html</p><p>[9]  資誠新聞稿，《2027 全球數位信任洞察報告》（Google 快訊）　https://www.pwc.tw/zh/news/press-release/press-20261102.html</p><p>[10]  MoneyDJ，工研院：2027 AI 趨勢聚焦企業 AI 治理與邊緣算力　https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=307d84a0-72a0-401c-957a-dbf8c9bfe6e7</p><p>[11]  蕃新聞，工研院免費商業 AI 課程 11 月 26 日開課（Google 快訊）　https://n.yam.com/Article/20261104716984</p><p>[12]  ETtoday，台南勞工局 AI 系列講座成果發表（Google 快訊）　https://www.ettoday.net/news/20261107/3268166.htm</p><p>[13]  Google 台灣官方部落格，AI 人才培育成果（Google 快訊）　https://blog.google/intl/zh-tw/company-news/outreach-initiatives/ai-talent-upskilling-2026/</p><p>[14]  資策會，115 年公務 AI 應用課程種子師資培訓班（全站公告）　https://www.iii.org.tw/zh-TW/search</p><p>[15]  ACCUPASS，Claude AI 初學者運用大師班（12/12 台南）　https://www.accupass.com/event/2611020206541322118993</p><p>[16]  ACCUPASS，Claude AI 三階段實戰應用 24H 線上直播課　https://www.accupass.com/event/2611040751514329689860</p><p>[17]  臺灣大學資訊系統訓練班，AI 課程列表　https://train.csie.ntu.edu.tw/school/courses/?q</p><p>[18]  LINE TODAY（時局），YouTube AI 教學影片觀看前 10 名　https://today.line.me/tw/v3/article/gzp5Rq8</p><p>[19]  中央社，美期中選舉引發 AI 投資疑慮，費半下跌 12.25%　https://www.cna.com.tw/news/afe/202611060013.aspx</p><p>[20]  中央社，美多州資料中心恐生變，那斯達克進入修正　https://www.cna.com.tw/news/afe/202611060016.aspx</p><p>[21]  工商時報，世界先進董座方略：算力需求成長不可逆　https://www.ctee.com.tw/news/20261107700061-439901</p><p>[22]  Yahoo Finance，Morgan Stanley CEO：每年 1 兆美元 AI 支出只是第二或第三局　https://finance.yahoo.com/technology/ai/articles/morgan-stanley-ceo-ai-spend-162757868.html</p><p>[23]  CIO Taiwan，2027 CIO Insight（4）科技採用（Google 快訊）　https://www.cio.com.tw/121958/</p><p>[24]  OpenAI Help Center，ChatGPT Enterprise and Edu release notes　https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes</p><p>[25]  ChatGPT Learn，What's new: November 2–6, 2026　https://learn.chatgpt.com/docs/whats-new/november-2-6-2026</p><p>[26]  OpenAI，OpenAI to acquire Pierre　https://openai.com/index/openai-to-acquire-pierre/</p><p>[27]  工商時報，OpenAI 總裁：企業客戶撐起過半營收（Google 快訊）　https://www.ctee.com.tw/news/20261105701417-430704</p><p>[28]  ADNOC 新聞稿，與 OpenAI、G42 簽署合作　https://www.adnoc.ae/media-center/news/2026/11/ADNOC-Signs-Landmark-Partnership-Agreement-with-OpenAI</p><p>[29]  Gartner 新聞稿，21% 客服主管因 AI 減少真人客服　https://www.gartner.com/en/newsroom/press-releases/2026-11-05-gartner-survey-finds-21-percent-of-service-and-support-leaders-have-reduced-human-agent-headcount-because-of-ai</p><p>[30]  經濟日報，資策會整併軟體技術研究院與人工智慧研究院　https://udn.com/news/story/7240/9859929</p><p>[31]  資策會數位教育研究所，人才培訓課程　https://www.iiiedu.org.tw/course/</p><p>[32]  自強工業科學基金會，AI 課程　https://edu.tcfst.org.tw/web/tw/class/index_iframe.asp?stype=H26</p><p>[33]  iThome，恆逸「2027 年教育訓練手冊」（Google 快訊）　https://www.ithome.com.tw/pr/180141</p><p>[34]  Hahow 好學校，募資中課程　https://hahow.in/group</p><p>[35]  104 學習精靈，ChatGPT AI 職場全能實戰班　https://nabi.104.com.tw/course/lunglungai/ed8899cd-983c-4b84-883a-cd2f482a13a1</p><p>[36]  104 學習精靈，【104 talks】員工開始用 AI，主管該怎麼帶團隊　https://nabi.104.com.tw/course/104hr/3c05c210-521d-451f-9e6b-a3ae74471a55</p><p>[37]  中國生產力中心中區服務處，近期課程　https://tc.cpc.org.tw/</p><p>[38]  中國生產力中心高雄服務處，經營管理課程　https://kh.cpc.org.tw/college/content/4</p><p>[39]  臺北市政府，北市職能學院 116 年上半年職訓課程開放報名（Google 快訊）　https://www.gov.taipei/News_Content.aspx?n=F0DDAF49B89E9413&amp;sms=72544237BBE4C5F6&amp;s=9E56E9769BF6C775</p><p>[40]  自由時報，桃園失業者職訓班開放報名 AI 行銷課（Google 快訊）　https://news.ltn.com.tw/news/life/breakingnews/5632413</p><p>[41]  聯合新聞網，博弘雲端第三季財報　https://udn.com/news/story/7252/9852598</p><p>[42]  TechOrange，勤英科技 MixRoute 智慧路由　https://techorange.com/2026/11/02/elite-cloud-mixroute-smart-routing/</p><p>[43]  Cake，Aiworks 職缺（AI 駐點顧問）　https://www.cake.me/companies/aiworks/jobs</p><p>[44]  中華電信新聞稿，Gemini 超行：與 Google 拓展 AI 智慧生活生態圈　https://www.cht.com.tw/zh-tw/home/cht/messages/2026/1104-1520</p><p>[45]  經濟日報，叡揚資訊 C.ai 3.0（Google 快訊）　https://money.udn.com/money/story/11799/9850507</p><p>[46]  商業周刊，群環智行攜手 IBM Bob（Google 快訊）　https://www.businessweekly.com.tw/business/indep/1008112</p><p>[47]  電子工程專輯，Zoho 推進 Agentic AI 應用（Google 快訊）　https://www.eettaiwan.com/20261102np22-ai-competition-shifts-to-data-integration-as-zoho-advances-agentic-ai/</p><p>[48]  ETtoday AI 科技，dots 支援模型 GPT-6 Astra、Terra（Google 快訊）　https://ai.ettoday.net/news/3265602</p><p>[49]  INSIDE，ChatGPT 與 Codex 12 月起共用額度（Google 快訊）　https://www.inside.com.tw/article/42798-openai-chatgpt-codex-shared-usage-allowance-december-2026</p><p>[50]  OpenAI Help Center，ChatGPT release notes　https://help.openai.com/en/articles/6825453-chatgpt-release-notes</p><p>[51]  T客邦，ChatGPT 桌面版整合「聊天」與「工作」分頁（Google 快訊）　https://www.techbang.com/posts/134579-openai-chatgpt-desktop-merges-chat-work-tabs</p><p>[52]  OpenAI，GPT-6 Cyber　https://openai.com/index/introducing-gpt-6-cyber/</p><p>[53]  RFI，阿聯國營石油公司攜手 OpenAI 導入先進 AI 平台（Google 快訊）　https://www.rfi.fr/tw/%E8%B2%A1%E7%B6%93%E5%BF%AB%E8%A8%8A/20261102-%E9%98%BF%E8%81%AF%E5%9C%8B%E7%87%9F%E7%9F%B3%E6%B2%B9%E5%85%AC%E5%8F%B8%E6%94%9C%E6%89%8Bopenai-%E5%B0%8E%E5%85%A5%E5%85%88%E9%80%B2ai%E5%B9%B3%E5%8F%B0</p><p>[54]  鉅亨網，OpenAI 募資首筆 110 億美元到位（Google 快訊）　https://news.cnyes.com/news/id/6651838</p><p>[55]  Yahoo Finance，Uber 總裁 Jill Hazelbaker 加入 OpenAI　https://finance.yahoo.com/technology/ai/articles/uber-president-jill-hazelbaker-joins-204431583.html</p><p>[56]  OpenAI Help Center，OpenAI Academy courses　https://help.openai.com/en/articles/20001270-openai-academy-courses</p><p>[57]  OpenAI Help Center，Data residency and inference residency for ChatGPT　https://help.openai.com/en/articles/9903489-data-residency-and-inference-residency-for-chatgpt</p><p>[58]  OpenAI Partner Locator　https://openai.com/business/partners/locator/</p><p>[59]  vidIQ，彭彭的課程頻道統計　https://vidiq.com/youtube-stats/channel/@cwpeng-course/videos/</p><p>[60]  AutoLab，11/18 賴雨群短影音講座　https://autolab.cloud/events/yuqun-shortvideo-dm-funnel-1118</p><p>[61]  Castro，Podcast《每天學一點 AI》　https://castro.fm/podcast/25f90d6a-2f1a-41e8-8504-6c28e821893f</p><p>[62]  數位時代，亞東預拌總經理帶主管上課、鼓勵提案（Google 快訊）　https://fc.bnext.com.tw/articles/view/5018</p><p>[63]  KKTIX，Generative AI 年會製作委員會活動　https://blindegg.kktix.cc/</p><p>[64]  工商時報，中華軟體公會「百工百業 AI 服務列車」11/11 起四場　https://www.ctee.com.tw/news/20261107700443-431202</p><p>[65]  中央社訊息平台，115 資訊月暨臺灣教育科技展　https://www.cna.com.tw/postwrite/chi/449103</p><p>[66]  農業部，AI 增能共創智慧農業 2.0 說明會公告　https://www.moa.gov.tw/theme_data.php?theme=news&amp;sub_theme=hot&amp;id=10343</p><p>[67]  經濟日報，宏明工業攜手利蒼導入 AI 視覺檢測機器手臂（Google 快訊）　https://money.udn.com/money/story/5635/9853680</p><p>[68]  DIGITIMES，新代科技導入 AI 深化智慧製造（Google 快訊）　https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?cnlid=13&amp;cat=10&amp;id=0000773591_VG362NWR8C9XCP2YKFR3O</p><p>[69]  臺灣時報，全聯砸逾 40 億導入電子標籤　https://www.cdns.com.tw/articles/1484191</p><p>[70]  經濟日報，產發署推動 5G AI 智慧新零售　https://money.udn.com/money/story/11799/9860091</p><p>[71]  Newtalk，工研院 ESG×AI 助偏鄉小農　https://newtalk.tw/news/view/2026-11-06/1069766</p><p>[72]  聯合新聞網，法務部「三層蛋糕」自建 AI　https://udn.com/news/story/7315/9864334</p><p>[73]  AIF，2026 台灣媒體 AI 轉型報告　https://aif.tw/Document/2026-taiwan-media-ai-transformation-report.pdf</p><p>[74]  國立教育廣播電臺，北市自然 AI 課程包（Google 快訊）　https://www.ner.gov.tw/CultureNews/Content/26110311473404853/</p><p>[75]  ETtoday，台大 COOL AI 即時雙語字幕（Google 快訊）　https://www.ettoday.net/news/20261108/3267991.htm</p><p>[76]  Google 馬來西亞官方部落格，150 億美元投資　https://blog.google/intl/en-my/company-news/inside-google/google-investment-malaysia-digital-infrastructure-november-2026/</p><p>[77]  Google Blog，Gemini Omni 1.2 Flash　https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/</p><p>[78]  Google Workspace Updates，Gemini Omni 1.2 Flash 進入 Vids　https://workspaceupdates.googleblog.com/2026/11/gemini-omni-12-flash-now-in-vids-with-15second-generations-and-improved-quality.html</p><p>[79]  Google Cloud Blog，What's new with Google Cloud　https://cloud.google.com/blog/topics/inside-google-cloud/whats-new-google-cloud</p><p>[80]  AI Post Hub，Claude Marketplace 11 月新增 14 項合作產品　https://www.aiposthub.com/claude-marketplace-november-14-new-partner-products/</p><p>[81]  Claude Help Center，Release notes　https://support.claude.com/en/articles/12138966-release-notes</p><p>[82]  Claude Platform，API release notes　https://platform.claude.com/docs/en/release-notes/overview</p><p>[83]  Central Oregon Daily（Reuters），Coforge 加入 SpaceX 夥伴網路部署 Grok　https://www.centraloregondaily.com/news/consumer/indias-coforge-joins-spacex-partner-network-to-deploy-grok-ai</p><p>[84]  Dataconomy，Musk 稱 Grok 成本過高　https://dataconomy.com/2026/11/05/musk-says-grok-costs-are-unsustainably-high-as-users-hit/</p><p>[85]  xAI Docs，Release notes　https://docs.x.ai/developers/release-notes</p><p>[86]  The AI Innovator，Fiserv 因 AI 重組刪減 3,000 職位　https://theaiinnovator.com/fiserv-cuts-3000-jobs-ai-restructuring/</p><p>[87]  Microsoft Learn，Copilot 採用與上線指南（Ignite 2026 日期）　https://learn.microsoft.com/zh-tw/microsoft-365/copilot/enablement-resources</p><p>[88]  經濟部 iPAS，AI 應用規劃師考試資訊　https://ipd.nat.gov.tw/ipas/certification/AIAP/exam-info</p>"};
+
+    let activeState = structuredClone(defaultReportState);
+    let currentCat = activeState.hubTabs[0]?.key || '';
+    let currentStr = 'all';
+    let currentQuery = '';
+
+    /* ==============================
+       Rendering Engine
+       ============================== */
+    function formatCites(str) {
+      if (!str) return '';
+      return str.replace(/[\[\［](\d+)[\]\］]/g, '<span class="cite" data-ref="$1">[$1]</span>');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toggleSection(secId, show) {
+      const sec = document.getElementById(secId);
+      const navLink = document.querySelector(`#nav-links a[data-sec="${secId}"]`);
+      if (sec) sec.classList.toggle('hidden', !show);
+      if (navLink) navLink.style.display = show ? '' : 'none';
+    }
+
+    function renderAll(state) {
+      // Title & Hero
+      document.title = `台灣 AI 生態系訊號週報｜${state.dateLabel || '最新期'}`;
+      document.getElementById('masthead-date').textContent = state.dateLabel || '';
+      document.getElementById('hero-kicker').textContent = state.kicker || '';
+      document.getElementById('hero-title').innerHTML = formatCites(state.heroTitle || '台灣 AI 生態系訊號週報');
+      document.getElementById('hero-lead').innerHTML = formatCites(state.heroLead || '');
+
+      // Stat Strip
+      const statStrip = document.getElementById('stat-strip');
+      if (state.stats && state.stats.length) {
+        statStrip.style.display = 'grid';
+        statStrip.style.gridTemplateColumns = `repeat(${Math.min(Math.max(state.stats.length, 2), 6)}, 1fr)`;
+        statStrip.innerHTML = state.stats.map(s => `
+          <div>
+            <div class="stat-num">${escapeHtml(s.value)}${s.unit ? `<small>${escapeHtml(s.unit)}</small>` : ''}</div>
+            <div class="stat-label">${escapeHtml(s.label)}</div>
+          </div>
+        `).join('');
+      } else {
+        statStrip.style.display = 'none';
+      }
+      const statFoot = document.getElementById('stat-footnote');
+      statFoot.textContent = state.statFootnote || '';
+      statFoot.style.display = state.statFootnote ? 'block' : 'none';
+
+      // Top 3 Takeaways
+      const hasTakeaways = state.takeaways && state.takeaways.length > 0;
+      toggleSection('takeaways', hasTakeaways);
+      if (hasTakeaways) {
+        const grid = document.getElementById('takeaways-grid');
+        grid.style.gridTemplateColumns = state.takeaways.length <= 2 ? `repeat(${state.takeaways.length}, 1fr)` : '';
+        grid.innerHTML = state.takeaways.map((t, idx) => `
+          <article class="takeaway-col">
+            <div>
+              <div class="takeaway-num">${escapeHtml(t.tag || `0${idx + 1}`)}</div>
+              <h3>${formatCites(t.title)}</h3>
+              ${t.bullets && t.bullets.length ? `
+                <ul class="takeaway-list">
+                  ${t.bullets.map(b => `<li>${formatCites(b)}</li>`).join('')}
+                </ul>
+              ` : ''}
+            </div>
+            ${t.note ? `<div class="takeaway-note">${formatCites(t.note)}</div>` : ''}
+          </article>
+        `).join('');
+      }
+
+      // Trends
+      const hasTrends = state.trends && state.trends.length > 0;
+      toggleSection('trends', hasTrends);
+      if (hasTrends) {
+        document.getElementById('trends-title').textContent = state.trendsTitle || '本週趨勢總結';
+        document.getElementById('trends-grid').innerHTML = state.trends.map(tr => `
+          <div class="trend-item">
+            <div class="trend-head">
+              <span class="trend-name">${formatCites(tr.name)}</span>
+              ${tr.stat ? `<span class="trend-stat">${escapeHtml(tr.stat)}</span>` : ''}
+            </div>
+            <div class="trend-body">${formatCites(tr.body)}</div>
+            ${tr.imply ? `<div class="trend-imply">${formatCites(tr.imply)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Big Tech Vendors
+      const hasVendors = state.vendors && state.vendors.length > 0;
+      toggleSection('bigtech', hasVendors);
+      if (hasVendors) {
+        document.getElementById('vendors-grid').innerHTML = state.vendors.map(v => `
+          <div class="vendor-block">
+            <h3 class="vendor-name">${escapeHtml(v.name)} ${v.tag ? `<span class="vendor-tag">${escapeHtml(v.tag)}</span>` : ''}</h3>
+            <ul class="vendor-list">
+              ${v.items.map(it => `<li>${formatCites(it)}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('');
+      }
+
+      // Interactive Hub
+      const hasHub = state.hubTabs && state.hubTabs.length > 0;
+      toggleSection('hub', hasHub);
+      if (hasHub) {
+        if (!state.intelData[currentCat]) {
+          currentCat = state.hubTabs[0].key;
+        }
+        const tabsEl = document.getElementById('hub-tabs');
+        tabsEl.innerHTML = state.hubTabs.map(tab => `
+          <button class="tab-btn ${tab.key === currentCat ? 'active' : ''}" data-cat="${escapeHtml(tab.key)}">
+            ${escapeHtml(tab.label)} <span style="opacity:.65;font-weight:400;">(${(state.intelData[tab.key] || []).length})</span>
+          </button>
+        `).join('');
+
+        tabsEl.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            tabsEl.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCat = btn.dataset.cat;
+            renderHub();
+          });
+        });
+        renderHub();
+      }
+
+      // Radar
+      const hasRadar = state.radar && state.radar.length > 0;
+      toggleSection('radar', hasRadar);
+      if (hasRadar) {
+        document.getElementById('radar-grid').innerHTML = state.radar.map(r => `
+          <div class="radar-item">
+            <div class="radar-name">${escapeHtml(r.name)}</div>
+            ${r.role ? `<div class="radar-role">${escapeHtml(r.role)}</div>` : ''}
+            <p class="radar-bio">${formatCites(r.bio)}</p>
+            ${r.next ? `<div class="radar-next">→ ${formatCites(r.next)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Actions & Watchlist
+      const hasTodos = state.todos && state.todos.length > 0;
+      const hasWatch = state.watchlist && state.watchlist.length > 0;
+      toggleSection('actions', hasTodos || hasWatch);
+      document.getElementById('todo-col').style.display = hasTodos ? 'block' : 'none';
+      document.getElementById('watch-col').style.display = hasWatch ? 'block' : 'none';
+
+      if (hasTodos) {
+        document.getElementById('todo-container').innerHTML = state.todos.map(t => `
+          <label class="todo-item">
+            <input type="checkbox" data-id="${escapeHtml(t.id)}" />
+            <span>${formatCites(t.text)}</span>
+          </label>
+        `).join('');
+        bindTodos(state.docId);
+      }
+
+      if (hasWatch) {
+        document.getElementById('watch-list').innerHTML = state.watchlist.map(w => `<li>${formatCites(w)}</li>`).join('');
+      }
+
+      bindCites();
+    }
+
+    function renderHub() {
+      const list = document.getElementById('hub-list');
+      const items = (activeState.intelData[currentCat] || []).filter(item => {
+        const matchStr = currentStr === 'all' || item.str === currentStr;
+        const q = currentQuery.trim().toLowerCase();
+        const matchQ = !q || (item.org + item.title + item.desc + item.advice).toLowerCase().includes(q);
+        return matchStr && matchQ;
+      });
+
+      if (!items.length) {
+        list.innerHTML = `<div style="padding:36px 0; text-align:center; color:var(--text-3);">無符合條件的訊號</div>`;
+        bindCites();
+        return;
+      }
+
+      const strMeta = {
+        strong: ['var(--strong)', '強訊號'],
+        mid: ['var(--mid)', '中訊號'],
+        weak: ['var(--weak)', '弱訊號']
+      };
+
+      list.innerHTML = items.map(item => {
+        const meta = strMeta[item.str] || strMeta.mid;
+        return `
+          <div class="sig-row">
+            <div class="sig-meta">
+              <span>${escapeHtml(item.date || '本期')}</span>
+              <span class="sig-org">${escapeHtml(item.org || '未分類')}</span>
+              <span class="sig-level"><i class="dot" style="background:${meta[0]}"></i>${meta[1]}</span>
+            </div>
+            <div>
+              <div class="sig-title">${formatCites(item.title)}</div>
+              ${item.desc ? `<div class="sig-desc">${formatCites(item.desc)}</div>` : ''}
+            </div>
+            <div class="sig-advice">${item.advice ? formatCites(item.advice) : '<span style="color:var(--text-3);">—</span>'}</div>
+          </div>
+        `;
+      }).join('');
+
+      bindCites();
+    }
+
+    function bindCites() {
+      document.querySelectorAll('.cite').forEach(el => {
+        el.onclick = e => {
+          e.stopPropagation();
+          e.preventDefault();
+          const id = el.dataset.ref;
+          const ref = activeState.references[id];
+          const toast = document.getElementById('cite-toast');
+          const body = document.getElementById('cite-toast-body');
+          body.innerHTML = ref
+            ? `<strong>來源 [${escapeHtml(id)}]</strong><br>${escapeHtml(ref.title)}${ref.url ? `<br><a href="${escapeHtml(ref.url)}" target="_blank" rel="noopener">${escapeHtml(ref.url)}</a>` : ''}`
+            : `<strong>來源 [${escapeHtml(id)}]</strong><br>請點選上方「檢視 Word 原文」查閱完整資料來源。`;
+          toast.style.display = 'block';
+        };
+      });
+    }
+
+    function bindTodos(docId) {
+      const checkboxes = document.querySelectorAll('#todo-container input[type="checkbox"]');
+      const prefix = `ed_todo_${docId || 'default'}_`;
+
+      function updateTodo() {
+        let done = 0;
+        checkboxes.forEach(cb => {
+          const row = cb.closest('.todo-item');
+          if (cb.checked) { done++; row.classList.add('done'); }
+          else { row.classList.remove('done'); }
+          localStorage.setItem(prefix + cb.dataset.id, cb.checked ? '1' : '0');
+        });
+        const pct = checkboxes.length ? Math.round((done / checkboxes.length) * 100) : 0;
+        document.getElementById('todo-percent').textContent = pct + '%';
+      }
+
+      checkboxes.forEach(cb => {
+        if (localStorage.getItem(prefix + cb.dataset.id) === '1') cb.checked = true;
+        cb.addEventListener('change', updateTodo);
+      });
+      updateTodo();
+    }
+
+    /* Filter Events */
+    document.querySelectorAll('.str-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.str-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStr = btn.dataset.str;
+        renderHub();
+      });
+    });
+
+    document.getElementById('hub-search').addEventListener('input', e => {
+      currentQuery = e.target.value;
+      renderHub();
+    });
+
+    /* ==============================
+       .docx Parser (Mammoth.js -> State)
+       ============================== */
+    function cleanCellHtml(cellEl) {
+      const clone = cellEl.cloneNode(true);
+      // Unwrap single <p> inside cell or join multiple <p> with <br>
+      const ps = Array.from(clone.querySelectorAll('p'));
+      if (ps.length === 1 && clone.children.length === 1) {
+        return ps[0].innerHTML.trim();
+      }
+      if (ps.length > 1) {
+        return ps.map(p => p.innerHTML.trim()).filter(Boolean).join('<br>');
+      }
+      return clone.innerHTML.trim();
+    }
+
+    function parseTableRows(tableEl) {
+      const trs = Array.from(tableEl.querySelectorAll('tr'));
+      if (!trs.length) return { headers: [], rows: [] };
+
+      const matrix = trs.map(tr =>
+        Array.from(tr.children).map(td => ({
+          text: td.textContent.replace(/\s+/g, ' ').trim(),
+          html: cleanCellHtml(td),
+          isTh: td.tagName === 'TH'
+        }))
+      );
+
+      // Check if row 0 is header
+      const firstRow = matrix[0];
+      const looksLikeHeader = firstRow.some(c => c.isTh) ||
+        firstRow.some(c => /^(日期|時間|機構|單位|企業|廠商|產業|趨勢|人選|動作|更新|動態|強度|對策|意涵|本期訊號|指標)/.test(c.text));
+
+      if (looksLikeHeader && matrix.length > 1) {
+        return {
+          headers: firstRow.map(c => c.text),
+          rows: matrix.slice(1)
+        };
+      }
+      return { headers: [], rows: matrix };
+    }
+
+    function normalizeStrength(text) {
+      const t = (text || '').trim();
+      if (/強|高|strong|high|🔴/i.test(t)) return 'strong';
+      if (/弱|低|weak|low|⚪/i.test(t)) return 'weak';
+      return 'mid';
+    }
+
+    function splitMetricValue(raw) {
+      const s = (raw || '').trim();
+      const m = s.match(/^([0-9.,\/\-+%]+)\s*(則|門|位|個|人|家|項|團隊|億|萬)?(.*)$/);
+      if (m && m[1]) {
+        const unit = (m[2] || '') + (m[3] && m[3].length <= 4 ? m[3] : '');
+        return { value: m[1] + (unit && m[3] && m[3].length > 4 ? m[3] : ''), unit: unit.trim() };
+      }
+      return { value: s, unit: '' };
+    }
+
+    function isSummaryMetricsTable(headers, rows) {
+      if (!rows.length) return false;
+      const joined = (headers.join(' ') + ' ' + rows.map(r => r.map(c => c.text).join(' ')).join(' '));
+      const metricHits = ['本期訊號', '強／中／弱', '強/中/弱', '新開課程', '講師雷達', '產業訊號', '涵蓋產業'].filter(k => joined.includes(k)).length;
+      if (metricHits >= 2) return true;
+      // 1 data row with 4-7 columns of short numeric values
+      if (headers.length >= 4 && rows.length === 1 && rows[0].every(c => c.text.length <= 24)) return true;
+      return false;
+    }
+
+    function extractReferences(sections) {
+      const refs = {};
+      const refSec = sections.find(s => /參考資料|資料來源|來源清單|參考來源|References/i.test(s.title));
+      if (!refSec) return refs;
+
+      refSec.elements.forEach(el => {
+        const items = el.tagName === 'OL' || el.tagName === 'UL'
+          ? Array.from(el.querySelectorAll('li'))
+          : el.tagName === 'TABLE'
+            ? Array.from(el.querySelectorAll('tr'))
+            : [el];
+
+        items.forEach((item, idx) => {
+          const text = item.textContent.replace(/\s+/g, ' ').trim();
+          if (!text) return;
+          const link = item.querySelector('a');
+          const urlMatch = text.match(/https?:\/\/[^\s)）>]+/);
+          const url = link ? link.getAttribute('href') : (urlMatch ? urlMatch[0] : '');
+          const idMatch = text.match(/^[\[\［]?(\d+)[\]\］]?[\.\s、:：-]+(.*)/);
+          const id = idMatch ? idMatch[1] : (el.tagName === 'OL' ? String(idx + 1) : null);
+          if (id) {
+            let title = idMatch ? idMatch[2] : text;
+            if (url) title = title.replace(url, '').replace(/[\[\(（]\s*[\]\)）]$/, '').trim();
+            refs[id] = { title: title || `來源 ${id}`, url };
+          }
+        });
+      });
+      return refs;
+    }
+
+    function parseDocxHtmlToState(rawHtml, filename) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawHtml, 'text/html');
+      const bodyChildren = Array.from(doc.body.children);
+
+      const state = {
+        docId: filename.replace(/\W+/g, '_'),
+        dateLabel: "",
+        kicker: "",
+        heroTitle: "",
+        heroLead: "",
+        stats: [],
+        statFootnote: "",
+        takeaways: [],
+        trendsTitle: "本週趨勢總結",
+        trends: [],
+        vendors: [],
+        hubTabs: [],
+        intelData: {},
+        radar: [],
+        todos: [],
+        watchlist: [],
+        references: {},
+        rawHtml
+      };
+
+      // 1. Group elements into sections by H1/H2 (and top-level H3 if no H1/H2 sections exist)
+      const hasH12 = bodyChildren.some(el => el.tagName === 'H1' || el.tagName === 'H2');
+      const sectionHeadingTag = hasH12 ? /^H[12]$/ : /^H[123]$/;
+
+      const introElements = [];
+      const sections = [];
+      let currentSec = null;
+
+      bodyChildren.forEach(el => {
+        const tag = el.tagName;
+        const txt = el.textContent.replace(/\s+/g, ' ').trim();
+        if (!txt && tag !== 'TABLE') return;
+
+        // First H1 is often the document title rather than a section
+        if (!currentSec && tag === 'H1' && sections.length === 0 && /週報|AI 生態系/i.test(txt)) {
+          introElements.push(el);
+          return;
+        }
+
+        if (sectionHeadingTag.test(tag) || (tag === 'P' && /^([一二三四五六七八九十]+、|##\s+)/.test(txt) && txt.length < 40)) {
+          currentSec = { title: txt.replace(/^#+\s*/, ''), elements: [] };
+          sections.push(currentSec);
+        } else if (!currentSec) {
+          introElements.push(el);
+        } else {
+          currentSec.elements.push(el);
+        }
+      });
+
+      // 2. Extract Title / Date / Kicker / Intro from introElements
+      const fullIntroText = introElements.map(e => e.textContent.trim()).join(' ｜ ');
+      const dateMatch = (fullIntroText + ' ' + filename).match(/(\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}(?:\s*[–\-~]\s*(?:\d{4}[\/\-\.])?\d{1,2}[\/\-\.]\d{1,2})?)/);
+      state.dateLabel = dateMatch ? dateMatch[1] : new Date().toISOString().slice(0, 10).replace(/-/g, '/');
+
+      const docTitleEl = introElements.find(e => e.tagName === 'H1' || /台灣\s*AI/.test(e.textContent));
+      state.kicker = docTitleEl
+        ? docTitleEl.textContent.replace(/\s+/g, ' ').trim()
+        : `導入顧問與講師群版 ｜ ${state.dateLabel} ｜ 每週一 9:00 出刊`;
+
+      // Look for summary table in intro or first "頂部摘要" section
+      const summarySecIndex = sections.findIndex(s => /摘要指標|頂部摘要|本期數據|數據總覽/i.test(s.title));
+      const candidateIntroTables = [
+        ...introElements.filter(e => e.tagName === 'TABLE'),
+        ...(summarySecIndex >= 0 ? sections[summarySecIndex].elements.filter(e => e.tagName === 'TABLE') : [])
+      ];
+
+      candidateIntroTables.forEach(tbl => {
+        if (state.stats.length) return;
+        const { headers, rows } = parseTableRows(tbl);
+        if (isSummaryMetricsTable(headers, rows)) {
+          if (headers.length >= 3 && rows.length >= 1) {
+            headers.forEach((h, i) => {
+              const cell = rows[0][i];
+              if (!cell) return;
+              const { value, unit } = splitMetricValue(cell.text);
+              state.stats.push({ value, unit, label: h });
+            });
+          } else if (rows.length >= 3 && rows[0].length === 2) {
+            rows.forEach(r => {
+              const { value, unit } = splitMetricValue(r[1].text);
+              state.stats.push({ value, unit, label: r[0].text });
+            });
+          }
+        }
+      });
+
+      // Extract stat footnote & heroLead from intro or trend intro
+      const introParagraphs = introElements
+        .filter(e => e.tagName === 'P' && e !== docTitleEl)
+        .map(e => e.innerHTML.trim())
+        .filter(Boolean);
+
+      introParagraphs.forEach(pHtml => {
+        const plain = pHtml.replace(/<[^>]+>/g, '').trim();
+        if (/統計口徑|強度定義|強＝|強=/.test(plain)) {
+          state.statFootnote = plain;
+        } else if (!state.heroLead && plain.length > 15 && !/發行頻率|出刊/.test(plain)) {
+          state.heroLead = pHtml;
+        }
+      });
+
+      if (summarySecIndex >= 0) {
+        const footP = sections[summarySecIndex].elements.find(e => e.tagName === 'P' && /統計|強度|強＝|強=/.test(e.textContent));
+        if (footP) state.statFootnote = footP.textContent.trim();
+      }
+
+      // 3. References
+      state.references = extractReferences(sections);
+
+      // 4. Process each named section
+      const hubCategoryMap = [
+        { key: 'competitors', label: '競爭對手與導入商', test: /競爭對手|培訓機構|課程平台|導入商/i },
+        { key: 'openai', label: 'OpenAI 與模型更新', test: /OpenAI|模型.*更新|技術動向/i },
+        { key: 'hardware', label: '軟硬整合與地端 AI', test: /軟硬整合|地端\s*AI/i },
+        { key: 'industries', label: '產業落地訊號', test: /產業訊號|落地案例|產業落地/i },
+        { key: 'calendar', label: '活動行事曆', test: /活動|行事曆|近期重要/i },
+        { key: 'overseas', label: '海外與前瞻訊號', test: /海外|前瞻訊號/i }
+      ];
+
+      function addIntelItem(catKey, catLabel, item) {
+        if (!state.intelData[catKey]) {
+          state.intelData[catKey] = [];
+          state.hubTabs.push({ key: catKey, label: catLabel });
+        }
+        state.intelData[catKey].push(item);
+      }
+
+      sections.forEach(sec => {
+        const title = sec.title;
+        if (/摘要指標|頂部摘要|本期數據|參考資料|資料來源|來源清單|參考來源|References/i.test(title)) return;
+
+        // A. Trends & Executive Summary
+        if (/趨勢|總結|Executive Summary/i.test(title)) {
+          state.trendsTitle = title;
+          sec.elements.forEach(el => {
+            if (el.tagName === 'P') {
+              const plain = el.textContent.trim();
+              if (/統計口徑|強度定義/.test(plain)) {
+                if (!state.statFootnote) state.statFootnote = plain;
+              } else if (!state.heroLead || /一句話|總結/.test(plain)) {
+                state.heroLead = el.innerHTML.replace(/^一句話總結[：:]\s*/, '').trim();
+              }
+            } else if (el.tagName === 'TABLE') {
+              const { headers, rows } = parseTableRows(el);
+              if (isSummaryMetricsTable(headers, rows) && !state.stats.length) {
+                headers.forEach((h, i) => {
+                  const cell = rows[0]?.[i];
+                  if (cell) {
+                    const { value, unit } = splitMetricValue(cell.text);
+                    state.stats.push({ value, unit, label: h });
+                  }
+                });
+                return;
+              }
+              const idxName = headers.findIndex(h => /趨勢|主題|項目/i.test(h));
+              const idxBody = headers.findIndex(h => /證據|數字|現象|內容/i.test(h));
+              const idxImply = headers.findIndex(h => /意涵|建議|對策/i.test(h));
+              rows.forEach((r, ri) => {
+                const name = r[idxName >= 0 ? idxName : 0]?.html || `趨勢 ${ri + 1}`;
+                const body = r[idxBody >= 0 ? idxBody : 1]?.html || '';
+                const imply = idxImply >= 0 ? (r[idxImply]?.html || '') : (r[2]?.html || '');
+                if (name || body) {
+                  state.trends.push({ name, stat: '', body, imply });
+                }
+              });
+            } else if (el.tagName === 'UL' || el.tagName === 'OL') {
+              Array.from(el.querySelectorAll('li')).forEach((li, idx) => {
+                const html = li.innerHTML.trim();
+                const parts = html.split(/意涵[：:]|建議[：:]/);
+                const headSplit = parts[0].split(/[：:]/);
+                state.trends.push({
+                  name: headSplit.length > 1 ? headSplit[0].trim() : `趨勢 ${idx + 1}`,
+                  stat: '',
+                  body: headSplit.length > 1 ? headSplit.slice(1).join('：').trim() : parts[0].trim(),
+                  imply: parts[1] ? parts[1].trim() : ''
+                });
+              });
+            }
+          });
+          return;
+        }
+
+        // B. Top 3 Takeaways
+        if (/三大重點|本週重點|Key Takeaways/i.test(title)) {
+          let curr = null;
+          sec.elements.forEach(el => {
+            if (/^H[34]$/.test(el.tagName)) {
+              curr = {
+                tag: `0${state.takeaways.length + 1} / 重點`,
+                title: el.textContent.replace(/^\d+[\.\、\s]+/, '').trim(),
+                bullets: [],
+                note: ''
+              };
+              state.takeaways.push(curr);
+            } else if (el.tagName === 'UL' || el.tagName === 'OL') {
+              const lis = Array.from(el.querySelectorAll('li'));
+              if (!curr) {
+                lis.forEach((li, i) => {
+                  const html = li.innerHTML.trim();
+                  const [main, note] = html.split(/意涵[：:]|對策[：:]|建議[：:]/);
+                  state.takeaways.push({
+                    tag: `0${i + 1} / 重點`,
+                    title: main.replace(/<[^>]+>/g, '').slice(0, 26),
+                    bullets: [main],
+                    note: note ? note.trim() : ''
+                  });
+                });
+              } else {
+                lis.forEach(li => {
+                  const html = li.innerHTML.trim();
+                  if (/^(意涵|對策|建議)[：:]/.test(li.textContent.trim())) {
+                    curr.note = html.replace(/^(<[^>]+>)*\s*(意涵|對策|建議)[：:]\s*(<\/[^>]+>)?/i, '');
+                  } else {
+                    curr.bullets.push(html);
+                  }
+                });
+              }
+            } else if (el.tagName === 'P' && curr) {
+              const txt = el.textContent.trim();
+              if (/^(意涵|對策|建議)[：:]/.test(txt)) {
+                curr.note = el.innerHTML.replace(/^(<[^>]+>)*\s*(意涵|對策|建議)[：:]\s*(<\/[^>]+>)?/i, '');
+              } else if (txt) {
+                curr.bullets.push(el.innerHTML.trim());
+              }
+            }
+          });
+          return;
+        }
+
+        // C. Big Tech Vendors Grid (if explicit section exists)
+        if (/大廠動態|模型與功能更新/i.test(title)) {
+          let currV = null;
+          sec.elements.forEach(el => {
+            if (/^H[34]$/.test(el.tagName)) {
+              currV = { name: el.textContent.trim(), tag: '', items: [] };
+              state.vendors.push(currV);
+            } else if ((el.tagName === 'UL' || el.tagName === 'OL') && currV) {
+              Array.from(el.querySelectorAll('li')).forEach(li => currV.items.push(li.innerHTML.trim()));
+            } else if (el.tagName === 'P' && currV && el.textContent.trim()) {
+              currV.items.push(el.innerHTML.trim());
+            }
+          });
+          return;
+        }
+
+        // D. Lecturer Radar
+        if (/講師雷達|人選追蹤/i.test(title)) {
+          sec.elements.forEach(el => {
+            if (el.tagName === 'TABLE') {
+              const { headers, rows } = parseTableRows(el);
+              const iName = headers.findIndex(h => /人選|講師|姓名|團隊/i.test(h));
+              const iBio = headers.findIndex(h => /動態|簡介|近期/i.test(h));
+              const iRole = headers.findIndex(h => /領域|擅長|專長|主題/i.test(h));
+              const iNext = headers.findIndex(h => /潛力|合作|備註|下一步/i.test(h));
+              rows.forEach(r => {
+                const name = r[iName >= 0 ? iName : 0]?.text || '';
+                if (!name) return;
+                state.radar.push({
+                  name,
+                  role: iRole >= 0 ? (r[iRole]?.text || '') : '',
+                  bio: r[iBio >= 0 ? iBio : 1]?.html || '',
+                  next: iNext >= 0 ? (r[iNext]?.html || '') : (r[3]?.html || '')
+                });
+              });
+            }
+          });
+          return;
+        }
+
+        // E. Action List & Watch List
+        if (/行動清單|待辦事項|本週行動/i.test(title)) {
+          sec.elements.forEach(el => {
+            if (el.tagName === 'UL' || el.tagName === 'OL') {
+              Array.from(el.querySelectorAll('li')).forEach((li, idx) => {
+                state.todos.push({ id: `t_${idx}`, text: li.innerHTML.trim() });
+              });
+            }
+          });
+          return;
+        }
+        if (/觀察清單|下週觀察/i.test(title)) {
+          sec.elements.forEach(el => {
+            if (el.tagName === 'UL' || el.tagName === 'OL') {
+              Array.from(el.querySelectorAll('li')).forEach(li => {
+                state.watchlist.push(li.innerHTML.trim());
+              });
+            }
+          });
+          return;
+        }
+
+        // F. Data Tables -> Hub Categories
+        const tables = sec.elements.filter(e => e.tagName === 'TABLE');
+        if (tables.length) {
+          const matchedCat = hubCategoryMap.find(m => m.test.test(title));
+          const catKey = matchedCat ? matchedCat.key : `cat_${state.hubTabs.length}`;
+          const catLabel = matchedCat ? matchedCat.label : title.replace(/^[一二三四五六七八九十\d]+[、.\s]+/, '');
+
+          tables.forEach(tbl => {
+            const { headers, rows } = parseTableRows(tbl);
+            if (!rows.length) return;
+
+            const iDate = headers.findIndex(h => /日期|時間|期程/i.test(h));
+            const iInd = headers.findIndex(h => /產業別|產業/i.test(h));
+            const iOrg = headers.findIndex(h => /機構|單位|企業|廠商|地區|來源/i.test(h));
+            const iStr = headers.findIndex(h => /強度|等級|訊號/i.test(h));
+            const iAdv = headers.findIndex(h => /對策|意涵|建議|商機|影響|啟示|備註/i.test(h));
+            const iTitle = headers.findIndex(h => /標題|更新|主題|課程|活動/i.test(h));
+            const iDesc = headers.findIndex(h => /動作|摘要|內容|案例|動態/i.test(h));
+
+            rows.forEach(r => {
+              const date = iDate >= 0 ? (r[iDate]?.text || '本期') : '本期';
+              const orgParts = [];
+              if (iInd >= 0 && r[iInd]?.text) orgParts.push(r[iInd].text);
+              if (iOrg >= 0 && r[iOrg]?.text) orgParts.push(r[iOrg].text);
+              const org = orgParts.join(' · ') || catLabel;
+
+              const mainColIdx = iTitle >= 0 ? iTitle : (iDesc >= 0 ? iDesc : (iOrg >= 0 ? iOrg + 1 : 1));
+              let titleHtml = r[mainColIdx]?.html || r[0]?.html || '';
+              let descHtml = (iDesc >= 0 && iDesc !== mainColIdx) ? (r[iDesc]?.html || '') : '';
+
+              // If single rich cell contains both title & desc separated by colon or line break
+              if (!descHtml && titleHtml.includes('<br>')) {
+                const split = titleHtml.split('<br>');
+                titleHtml = split[0];
+                descHtml = split.slice(1).join('<br>');
+              }
+
+              const strText = iStr >= 0 ? (r[iStr]?.text || '') : '';
+              const str = normalizeStrength(strText);
+              const advice = iAdv >= 0 ? (r[iAdv]?.html || '') : '';
+
+              addIntelItem(catKey, catLabel, {
+                date,
+                org,
+                title: titleHtml,
+                desc: descHtml,
+                advice,
+                str
+              });
+            });
+          });
+        }
+      });
+
+      // Fallback hero title if not explicitly set
+      if (!state.heroTitle) {
+        state.heroTitle = `台灣 AI 生態系訊號週報 <span class="hl">${escapeHtml(state.dateLabel)}</span>`;
+      }
+
+      return state;
+    }
+
+    async function handleDocxFile(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.docx')) {
+        alert('請上傳 .docx 格式的 Word 檔案（不支援舊版 .doc）。');
+        return;
+      }
+      if (typeof mammoth === 'undefined') {
+        alert('Mammoth.js 尚未載入完成或處於離線狀態，請確認網路連線後重試。');
+        return;
+      }
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.convertToHtml({ arrayBuffer });
+        const parsed = parseDocxHtmlToState(result.value, file.name);
+
+        activeState = parsed;
+        currentCat = activeState.hubTabs[0]?.key || '';
+        currentStr = 'all';
+        currentQuery = '';
+        document.getElementById('hub-search').value = '';
+        document.querySelectorAll('.str-btn').forEach(b => b.classList.toggle('active', b.dataset.str === 'all'));
+
+        renderAll(activeState);
+
+        // Update Status Bar
+        const totalSignals = Object.values(activeState.intelData).reduce((acc, arr) => acc + arr.length, 0);
+        document.getElementById('status-filename').textContent = file.name;
+        document.getElementById('status-summary').textContent =
+          `（解析：${activeState.stats.length} 項指標、${activeState.takeaways.length} 個重點、${activeState.trends.length} 條趨勢、${totalSignals} 則情報、${activeState.radar.length} 位講師）`;
+        document.getElementById('status-bar').classList.add('visible');
+        document.getElementById('raw-modal-body').innerHTML = result.value;
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error(err);
+        alert('解析 Word 檔案時發生錯誤：' + err.message);
+      }
+    }
+
+    /* File Input & Drag-and-Drop */
+    document.getElementById('docx-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      handleDocxFile(file);
+      e.target.value = '';
+    });
+
+    let dragCounter = 0;
+    const dropOverlay = document.getElementById('drop-overlay');
+    window.addEventListener('dragenter', e => {
+      e.preventDefault();
+      dragCounter++;
+      dropOverlay.classList.add('active');
+    });
+    window.addEventListener('dragleave', e => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        dropOverlay.classList.remove('active');
+      }
+    });
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => {
+      e.preventDefault();
+      dragCounter = 0;
+      dropOverlay.classList.remove('active');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleDocxFile(file);
+    });
+
+    /* Status Bar Actions */
+    document.getElementById('btn-view-raw').addEventListener('click', () => {
+      document.getElementById('raw-modal').classList.add('open');
+    });
+    document.getElementById('btn-close-raw').addEventListener('click', () => {
+      document.getElementById('raw-modal').classList.remove('open');
+    });
+    document.getElementById('raw-modal').addEventListener('click', e => {
+      if (e.target.id === 'raw-modal') document.getElementById('raw-modal').classList.remove('open');
+    });
+
+    document.getElementById('btn-reset-default').addEventListener('click', () => {
+      activeState = structuredClone(defaultReportState);
+      currentCat = activeState.hubTabs[0]?.key || '';
+      currentStr = 'all';
+      currentQuery = '';
+      document.getElementById('hub-search').value = '';
+      document.getElementById('status-bar').classList.remove('visible');
+      renderAll(activeState);
+    });
+
+    document.getElementById('btn-export-html').addEventListener('click', () => {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      // Hide status bar & modal in exported standalone html
+      const sb = cloneDoc.querySelector('#status-bar');
+      if (sb) sb.classList.remove('visible');
+      const rm = cloneDoc.querySelector('#raw-modal');
+      if (rm) rm.classList.remove('open');
+      // Embed current activeState as defaultReportState in exported HTML
+      const stateJson = JSON.stringify(activeState).replace(/<\/script>/gi, '<\\/script>');
+      const scripts = cloneDoc.querySelectorAll('#report-state-script');
+      if (scripts.length) {
+        scripts[0].textContent = scripts[0].textContent.replace(
+          /const defaultReportState = [\s\S]*?;\s*\n\s*let activeState/,
+          `const defaultReportState = ${stateJson};\n\n    let activeState`
+        );
+      }
+      const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `台灣AI生態系訊號週報_${(activeState.dateLabel || 'export').replace(/[\/\s]/g, '-')}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    /* Initial Render */
+    renderAll(activeState);
+  </script>
+
+</body></html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主視覺效果示範</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Chiron+Hei+HK:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm studio specimen sheet
+   IDEA: a type-foundry style catalogue of moving surfaces
+   PICTURE: each effect fills its own large plate
+   COLOUR and TYPE: ink #161616, lilac #C7B3FF on warm grey; Inter + Chiron Hei HK
+   LAYOUT: one plate per row, name and keyword above, the live effect below */
+:root{--ink:#161616;--ink-2:#6A6862;--ground:#E9E7E2;--panel:#fff;--accent:#C7B3FF;--accent-strong:#8E6FF0;--accent-ink:#22114A;--night:#121014;
+  --sans:"Inter","Chiron Hei HK","PingFang TC","Noto Sans TC",sans-serif;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--ground);color:var(--ink)}
+body{font:17px/1.8 var(--sans);letter-spacing:.02em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:56px max(4vw,16px) 96px}
+h1{margin:0 0 8px;font-size:clamp(32px,4vw,44px);line-height:1.2;font-weight:500}
+.lead{margin:0 0 56px;color:#3A3A35}
+.fx{margin-bottom:72px}
+.fx-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin-bottom:6px}
+.fx-h h2{margin:0;font-size:26px;font-weight:500;line-height:1.4}
+.fx-h code{font-family:Inter,sans-serif;font-size:14px;letter-spacing:.02em;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:3px 12px}
+.fx p.d{margin:0 0 16px;color:var(--ink-2);font-size:15px;letter-spacing:.06em}
+.stage{position:relative;height:clamp(300px,42vw,440px);border-radius:28px;overflow:hidden;background:var(--panel)}
+.stage.dark{background:var(--night)}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;left:36px;bottom:32px;z-index:2;color:#fff;max-width:440px;pointer-events:none}
+.cap b{display:block;font-size:clamp(26px,3vw,36px);font-weight:500;line-height:1.3}
+.cap span{font-size:15px;color:#D9D6E2;letter-spacing:.06em}
+.cap.ink{color:var(--ink)}.cap.ink span{color:var(--ink-2)}
+
+/* aurora */
+.aurora{position:absolute;inset:-20%;filter:blur(60px) saturate(1.2)}
+.aurora i{position:absolute;border-radius:50%;opacity:.85;mix-blend-mode:screen}
+.aurora i:nth-child(1){width:55%;height:60%;left:5%;top:10%;background:#8E6FF0;animation:a1 14s var(--ease) infinite alternate}
+.aurora i:nth-child(2){width:45%;height:55%;left:45%;top:30%;background:#C7B3FF;animation:a2 18s var(--ease) infinite alternate}
+.aurora i:nth-child(3){width:40%;height:45%;left:30%;top:55%;background:#4A2FB8;animation:a3 16s var(--ease) infinite alternate}
+.aurora i:nth-child(4){width:30%;height:35%;left:65%;top:0%;background:#E8DEFF;animation:a1 20s var(--ease) infinite alternate-reverse}
+@keyframes a1{to{transform:translate(35%,20%) scale(1.25)}}
+@keyframes a2{to{transform:translate(-40%,-15%) scale(.85)}}
+@keyframes a3{to{transform:translate(25%,-35%) scale(1.2)}}
+
+/* grain */
+.grain-card{position:absolute;inset:0;background:radial-gradient(120% 90% at 85% 20%,#C7B3FF 0%,#8E6FF0 38%,#2A1A5E 75%,#121014 100%)}
+.grain{position:absolute;inset:-50%;opacity:.45;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1s steps(6) infinite}
+.grain.off{display:none}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-6%,4%)}40%{transform:translate(5%,-7%)}60%{transform:translate(-3%,8%)}80%{transform:translate(7%,2%)}100%{transform:translate(0,0)}}
+.toggle{position:absolute;right:24px;top:24px;z-index:3;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;cursor:pointer;background:rgba(255,255,255,.9);color:var(--ink)}
+.toggle:focus-visible,.mag:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* marquee */
+.mq{display:flex;flex-direction:column;justify-content:center;gap:18px;background:var(--ink)}
+.row{display:flex;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;flex:none;gap:40px;padding-right:40px;animation:mq 26s linear infinite}
+.row.rev .track{animation-direction:reverse;animation-duration:32s}
+.row:hover .track{animation-play-state:paused}
+.track span{font-size:clamp(34px,5vw,64px);line-height:1.15;color:#fff;font-weight:500;letter-spacing:.02em}
+.track span.o{color:transparent;-webkit-text-stroke:1.2px var(--accent)}
+.track em{font-style:normal;color:var(--accent);font-size:clamp(28px,4vw,52px)}
+.row.small .track span{font-size:clamp(18px,2vw,22px);color:#BDB8CC;font-weight:400}
+@keyframes mq{to{transform:translateX(-100%)}}
+
+/* magnetic */
+.magz{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;background:var(--panel)}
+.mag{position:relative;border:0;font:inherit;cursor:pointer;border-radius:999px;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.mag .in{display:inline-block;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.mag.a{background:var(--ink);color:#fff;font-size:18px;padding:22px 40px}
+.mag.b{background:var(--accent);color:var(--accent-ink);width:132px;height:132px;font-size:16px}
+.mag.c{background:transparent;color:var(--ink);font-size:18px;padding:20px 34px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+
+/* cursor */
+.cz{cursor:none;background:var(--panel);display:grid;place-items:center}
+.cz .word{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;padding:24px}
+.cz a{font-size:clamp(28px,4vw,48px);font-weight:500;color:var(--ink);text-decoration:none;cursor:none}
+.cdot,.cring{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;z-index:5;opacity:0;transition:opacity .2s}
+.cdot{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--ink)}
+.cring{width:40px;height:40px;margin:-20px 0 0 -20px;border:1.5px solid var(--accent-strong);transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .35s,border-color .35s,opacity .2s}
+.cz.on .cdot,.cz.on .cring{opacity:1}
+.cring.big{width:110px;height:110px;margin:-55px 0 0 -55px;background:var(--accent);border-color:var(--accent);mix-blend-mode:multiply}
+
+.note{font-size:15px;color:var(--ink-2);letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){.aurora i,.grain,.track{animation:none}}
+@media (max-width:600px){.cap{left:22px;bottom:20px}.mag.b{width:104px;height:104px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>主視覺效果示範</h1>
+  <p class="lead">八種可以用在首頁或主視覺的動態效果。滑鼠移進每個區塊試試看；紫色標籤是寫 prompt 時可以用的英文關鍵字。</p>
+
+  <section class="fx">
+    <div class="fx-h"><h2>流動波紋</h2><code>animated wave lines / flow field</code></div>
+    <p class="d">程式即時畫出的細線緩慢起伏，像資料在流動。適合數據、科技主題的首頁。</p>
+    <div class="stage dark"><canvas id="waves" aria-hidden="true"></canvas><div class="cap"><b>AI 培訓成效</b><span>國泰金控 × TPI-ACE</span></div></div>
+  </section>
+
+  <section class="fx">
+    <div class="fx-h"><h2>極光漸層</h2><code>aurora / mesh gradient</code></div>
+    <p class="d">幾團大面積的柔和色塊在背景緩慢漂移、互相融合。氣氛最柔和，放文字不搶戲。</p>
+    <div class="stage dark"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="cap"><b>讓每一堂課都用得上</b><span>2026 年度課程回顧</span></div></div>
+  </section>
+
+  <section class="fx">
+    <div class="fx-h"><h2>粒子場</h2><code>particle field</code></div>
+    <p class="d">光點在空間中漂浮。滑鼠靠近時，附近的光點會連線到游標並被輕輕推開。</p>
+    <div class="stage dark"><canvas id="particles" aria-hidden="true"></canvas><div class="cap"><b>3,720 人次參與</b><span>把游標移進來</span></div></div>
+  </section>
+
+  <section class="fx">
+    <div class="fx-h"><h2>液態金屬球</h2><code>3D chrome / liquid metal blob (WebGL)</code></div>
+    <p class="d">三顆會融合、分開的鉻金屬球體，表面反射紫色光帶。滑鼠移動時其中一顆會跟著走，就是參考網站中間那種。</p>
+    <div class="stage"><canvas id="blob" aria-hidden="true"></canvas><div class="cap ink"><b>Turning ideas into<br>things that stick.</b><span>移動滑鼠，球體會跟著你</span></div></div>
+    <p class="note" id="gl-note" hidden>這台裝置不支援 WebGL，所以看不到金屬球。</p>
+  </section>
+
+  <section class="fx">
+    <div class="fx-h"><h2>顆粒質感</h2><code>grain / noise texture</code></div>
+    <p class="d">在漸層上疊一層會微微閃動的細微雜訊，讓數位畫面有底片或紙張的質感。按右上角可以比較有無。</p>
+    <div class="stage"><div class="grain-card"></div><div class="grain" id="grain" aria-hidden="true"></div><button class="toggle" id="grain-btn" type="button" aria-pressed="true">關閉顆粒</button><div class="cap"><b>質感來自細節</b><span>grain overlay</span></div></div>
+  </section>
+
+  <section class="fx">
+    <div class="fx-h"><h2>跑馬燈</h2><code>marquee / ticker</code></div>
+    <p class="d">文字或標誌橫向無限捲動，上下兩排反方向。滑鼠移上去會暫停。常用在客戶列表或關鍵字。</p>
+    <div class="stage mq">
+      <div class="row"><div class="track"><span>M365</span><em>✳</em><span class="o">GPTs</span><em>✳</em><span>AI 簡報</span><em>✳</em><span class="o">數據分析</span><em>✳</em><span>HTML</span><em>✳</em><span class="o">Skill</span><em>✳</em><span>Work</span><em>✳</em><span class="o">Workspace Agent</span><em>✳</em></div><div class="track" aria-hidden="true"><span>M365</span><em>✳</em><span class="o">GPTs</span><em>✳</em><span>AI 簡報</span><em>✳</em><span class="o">數據分析</span><em>✳</em><span>HTML</span><em>✳</em><span class="o">Skill</span><em>✳</em><span>Work</span><em>✳</em><span class="o">Workspace Agent</span><em>✳</em></div></div>
+      <div class="row rev small"><div class="track"><span>3,720 人次參與</span><span>·</span><span>2,774 人次回覆</span><span>·</span><span>滿意以上 93.2%</span><span>·</span><span>整體滿意度 4.44</span><span>·</span><span>8 / 11 堂完成</span><span>·</span></div><div class="track" aria-hidden="true"><span>3,720 人次參與</span><span>·</span><span>2,774 人次回覆</span><span>·</span><span>滿意以上 93.2%</span><span>·</span><span>整體滿意度 4.44</span><span>·</span><span>8 / 11 堂完成</span><span>·</span></div></div>
+    </div>
+  </section>
+
+  <section class="fx">
+    <div class="fx-h"><h2>磁吸按鈕</h2><code>magnetic button</code></div>
+    <p class="d">游標靠近時，按鈕會被「吸」向游標，文字移動得比按鈕多一點；離開時帶彈性回到原位。</p>
+    <div class="stage magz" id="magz">
+      <button class="mag a" type="button"><span class="in">查看完整報告</span></button>
+      <button class="mag b" type="button"><span class="in">開始</span></button>
+      <button class="mag c" type="button"><span class="in">聯絡 ACE 團隊</span></button>
+    </div>
+  </section>
+
+  <section class="fx">
+    <div class="fx-h"><h2>自訂游標</h2><code>custom cursor</code></div>
+    <p class="d">游標換成一個小黑點加一圈慢半拍跟上的紫色圓環；指到連結時圓環會放大成紫色色塊。</p>
+    <div class="stage cz" id="cz">
+      <div class="word"><a href="#cz">總覽</a><a href="#cz">滿意度</a><a href="#cz">計分卡</a></div>
+      <span class="cring" aria-hidden="true"></span><span class="cdot" aria-hidden="true"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fit = (cv, ctx) => { const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); ctx && ctx.setTransform(d, 0, 0, d, 0, 0); };
+const loop = (cv, draw) => {
+  let raf = 0, vis = true;
+  const tick = (now) => { draw(now / 1000); if (!still && vis) raf = requestAnimationFrame(tick); };
+  const go = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  const io = new IntersectionObserver((es) => { vis = es[0].isIntersecting; if (vis) go(); });
+  io.observe(cv);
+  return go;
+};
+
+/* 1 waves */
+const wv = document.getElementById('waves'), wc = wv.getContext('2d');
+const goW = loop(wv, (t) => {
+  const w = wv.clientWidth, h = wv.clientHeight;
+  wc.clearRect(0, 0, w, h);
+  const g = wc.createRadialGradient(w * .75, h * .45, 0, w * .75, h * .45, Math.max(w, h) * .55);
+  g.addColorStop(0, 'rgba(142,111,240,.35)'); g.addColorStop(1, 'rgba(18,16,20,0)');
+  wc.fillStyle = g; wc.fillRect(0, 0, w, h);
+  const N = 34;
+  for (let i = 0; i < N; i++) {
+    const k = i / (N - 1), base = h * (.1 + k * .84), amp = h * (.06 + .1 * Math.sin(k * Math.PI));
+    const a = .14 + .72 * Math.sin(k * Math.PI) ** 2;
+    const lg = wc.createLinearGradient(w * .2, 0, w, 0);
+    lg.addColorStop(0, 'rgba(199,179,255,0)'); lg.addColorStop(.5, `rgba(199,179,255,${a * .7})`); lg.addColorStop(1, `rgba(222,210,255,${a})`);
+    wc.strokeStyle = lg; wc.lineWidth = i % 6 ? .9 : 1.6; wc.beginPath();
+    for (let x = w * .15; x <= w + 8; x += 8) {
+      const u = x / w;
+      const y = base + Math.sin(u * 5.2 + t * .55 + k * 4) * amp + Math.sin(u * 11 - t * .35 + k * 9) * amp * .35 + Math.sin(u * 2.1 + t * .2) * h * .05;
+      x === w * .15 ? wc.moveTo(x, y) : wc.lineTo(x, y);
+    }
+    wc.stroke();
+  }
+});
+
+/* 3 particles */
+const pv = document.getElementById('particles'), pc = pv.getContext('2d');
+const mouse = { x: -999, y: -999 };
+const P = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .0006, vy: (Math.random() - .5) * .0006, r: Math.random() * 1.6 + .6, ox: 0, oy: 0 }));
+pv.parentElement.addEventListener('pointermove', (e) => { const b = pv.getBoundingClientRect(); mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top; });
+pv.parentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
+const goP = loop(pv, () => {
+  const w = pv.clientWidth, h = pv.clientHeight;
+  pc.clearRect(0, 0, w, h);
+  for (const p of P) {
+    p.x = (p.x + p.vx + 1) % 1; p.y = (p.y + p.vy + 1) % 1;
+    let x = p.x * w, y = p.y * h;
+    const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy);
+    const push = d < 140 ? (140 - d) / 140 : 0;
+    p.ox += ((dx / (d || 1)) * push * 26 - p.ox) * .08; p.oy += ((dy / (d || 1)) * push * 26 - p.oy) * .08;
+    x += p.ox; y += p.oy;
+    if (d < 160) { pc.strokeStyle = `rgba(199,179,255,${(1 - d / 160) * .7})`; pc.lineWidth = 1; pc.beginPath(); pc.moveTo(x, y); pc.lineTo(mouse.x, mouse.y); pc.stroke(); }
+    pc.fillStyle = p.r > 1.8 ? 'rgba(255,255,255,.95)' : 'rgba(199,179,255,.8)';
+    pc.beginPath(); pc.arc(x, y, p.r, 0, Math.PI * 2); pc.fill();
+  }
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+    const ax = P[i].x * w + P[i].ox, ay = P[i].y * h + P[i].oy, bx = P[j].x * w + P[j].ox, by = P[j].y * h + P[j].oy;
+    const d = Math.hypot(ax - bx, ay - by);
+    if (d < 70) { pc.strokeStyle = `rgba(142,111,240,${(1 - d / 70) * .35})`; pc.beginPath(); pc.moveTo(ax, ay); pc.lineTo(bx, by); pc.stroke(); }
+  }
+  if (mouse.x > 0) { pc.fillStyle = '#C7B3FF'; pc.beginPath(); pc.arc(mouse.x, mouse.y, 4, 0, Math.PI * 2); pc.fill(); }
+});
+
+/* 4 chrome blob (WebGL raymarch) */
+const bv = document.getElementById('blob');
+const gl = bv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
+let goB = () => {};
+if (!gl) document.getElementById('gl-note').hidden = false;
+else {
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision highp float;uniform vec2 R;uniform float T;uniform vec2 M;uniform float O;
+  float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+  float map(vec3 p){
+    p.x-=O;
+    vec3 a=vec3(sin(T*.6)*.45,cos(T*.45)*.22,0.);
+    vec3 b=vec3(M.x*1.1+sin(T*.7)*.15,M.y*.7+cos(T*.8)*.12,.25);
+    vec3 c=vec3(sin(T*.8+2.)*.55,sin(T*.5+1.)*.42,cos(T*.6)*.3);
+    float d=length(p-a)-.62;d=smin(d,length(p-b)-.38,.5);d=smin(d,length(p-c)-.32,.5);
+    return d+.006*sin(p.x*7.+T*1.1)*sin(p.y*6.-T*.8);}
+  vec3 nrm(vec3 p){vec2 e=vec2(.0015,0.);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}
+  vec3 env(vec3 d){
+    float y=d.y;vec3 c=mix(vec3(.04,.035,.06),vec3(.97,.96,1.),smoothstep(-.25,.55,y));
+    c=mix(c,vec3(.0,.0,.02),smoothstep(.08,.0,abs(y+.05))*.9);
+    c+=vec3(.56,.44,.95)*smoothstep(.12,.0,abs(d.x*.6+y*.4-.25))*1.2;
+    c+=pow(max(0.,dot(d,normalize(vec3(.5,.8,.6)))),60.)*1.5;
+    return c;}
+  void main(){
+    vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;vec3 ro=vec3(0.,0.,3.9),rd=normalize(vec3(uv,-1.7));
+    float t=0.,d;bool hit=false;
+    for(int i=0;i<90;i++){d=map(ro+rd*t);if(d<.001){hit=true;break;}t+=d*.9;if(t>8.)break;}
+    if(!hit){gl_FragColor=vec4(0.);return;}
+    vec3 p=ro+rd*t,n=nrm(p),r=reflect(rd,n);
+    vec3 col=env(r);float fr=pow(1.-max(0.,dot(n,-rd)),4.);col=mix(col,vec3(1.),fr*.35);
+    col=pow(col,vec3(.9));gl_FragColor=vec4(col,1.);}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uR = gl.getUniformLocation(pr, 'R'), uT = gl.getUniformLocation(pr, 'T'), uM = gl.getUniformLocation(pr, 'M'), uO = gl.getUniformLocation(pr, 'O');
+  const bm = { x: 0, y: 0, tx: 0, ty: 0 };
+  bv.parentElement.addEventListener('pointermove', (e) => { const b = bv.getBoundingClientRect(); bm.tx = ((e.clientX - b.left) / b.width - .5) * 2; bm.ty = -((e.clientY - b.top) / b.height - .5) * 2; });
+  bv.parentElement.addEventListener('pointerleave', () => { bm.tx = bm.ty = 0; });
+  goB = loop(bv, (t) => {
+    if (bv.width !== Math.round(bv.clientWidth * Math.min(2, devicePixelRatio || 1))) fit(bv);
+    bm.x += (bm.tx - bm.x) * .06; bm.y += (bm.ty - bm.y) * .06;
+    gl.viewport(0, 0, bv.width, bv.height);
+    gl.uniform2f(uR, bv.width, bv.height); gl.uniform1f(uT, t); gl.uniform2f(uM, bm.x, bm.y); gl.uniform1f(uO, bv.width / bv.height > 1.4 ? .75 : 0.);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  });
+}
+
+/* 5 grain toggle */
+const gb = document.getElementById('grain-btn'), gr = document.getElementById('grain');
+gb.addEventListener('click', () => { const off = gr.classList.toggle('off'); gb.textContent = off ? '開啟顆粒' : '關閉顆粒'; gb.setAttribute('aria-pressed', String(!off)); });
+
+/* 7 magnetic */
+const magz = document.getElementById('magz');
+const mags = [...magz.querySelectorAll('.mag')];
+magz.addEventListener('pointermove', (e) => {
+  mags.forEach((m) => {
+    const b = m.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const dx = e.clientX - cx, dy = e.clientY - cy, reach = Math.max(b.width, b.height) * .9 + 40;
+    const k = Math.hypot(dx, dy) < reach ? 1 : 0;
+    m.style.transform = `translate(${dx * .35 * k}px,${dy * .35 * k}px)`;
+    m.firstElementChild.style.transform = `translate(${dx * .18 * k}px,${dy * .18 * k}px)`;
+  });
+});
+magz.addEventListener('pointerleave', () => mags.forEach((m) => { m.style.transform = ''; m.firstElementChild.style.transform = ''; }));
+
+/* 8 custom cursor */
+const cz = document.getElementById('cz'), dot = cz.querySelector('.cdot'), ring = cz.querySelector('.cring');
+const cur = { x: 0, y: 0, rx: 0, ry: 0 };
+cz.addEventListener('pointerenter', () => cz.classList.add('on'));
+cz.addEventListener('pointerleave', () => cz.classList.remove('on'));
+cz.addEventListener('pointermove', (e) => { const b = cz.getBoundingClientRect(); cur.x = e.clientX - b.left; cur.y = e.clientY - b.top; dot.style.transform = `translate(${cur.x}px,${cur.y}px)`; });
+cz.querySelectorAll('a').forEach((a) => { a.addEventListener('pointerenter', () => ring.classList.add('big')); a.addEventListener('pointerleave', () => ring.classList.remove('big')); a.addEventListener('click', (e) => e.preventDefault()); });
+const follow = () => { cur.rx += (cur.x - cur.rx) * .16; cur.ry += (cur.y - cur.ry) * .16; ring.style.transform = `translate(${cur.rx}px,${cur.ry}px)`; requestAnimationFrame(follow); };
+follow();
+
+/* sizing */
+const resize = () => { fit(wv, wc); fit(pv, pc); if (gl) fit(bv); goW(); goP(); goB(); };
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+resize();
+}
+</script>
+</body>
+</html>

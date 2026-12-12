@@ -22,73 +22,56 @@
   }
   .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
   .num { font-size: .8rem; color: #a1a1a6; letter-spacing: .08em; margin-bottom: 6px; }
-  .card h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 4px; }
-  .card p { color: #6e6e73; font-size: .95rem; word-break: break-all; }
+  .card h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 6px; }
+  .card p { color: #6e6e73; font-size: .95rem; line-height: 1.6; }
   .arrow { float: right; color: #a1a1a6; font-size: 1.2rem; }
-  .msg { color: #a1a1a6; padding: 24px 0; }
 </style>
 </head>
 <body>
   <div class="wrap">
     <h1>作品集</h1>
     <p class="sub">點擊下方作品查看</p>
-    <div id="list"><p class="msg">載入中…</p></div>
+
+    <!-- ===== 作品 01 ===== -->
+    <a class="card" href="主視覺效果示範.html">
+      <span class="arrow">→</span>
+      <div class="num">01</div>
+      <h2>主視覺效果示範</h2>
+      <p>品牌主視覺網頁設計，展示版面編排與視覺風格的掌握。</p>
+    </a>
+
+    <!-- ===== 作品 02 ===== -->
+    <a class="card" href="ACE_講師合作邀約示範.html">
+      <span class="arrow">→</span>
+      <div class="num">02</div>
+      <h2>ACE 講師合作邀約示範</h2>
+      <p>講師合作邀約頁面，從合作價值到流程說明，引導對方答應合作。</p>
+    </a>
+
+    <!-- ===== 作品 03 ===== -->
+    <a class="card" href="AI培訓成效儀表板_作品集版.html">
+      <span class="arrow">→</span>
+      <div class="num">03</div>
+      <h2>AI 培訓成效儀表板</h2>
+      <p>將培訓數據視覺化，一眼掌握學員成效與關鍵指標。</p>
+    </a>
+
+    <!-- ===== 作品 04 ===== -->
+    <a class="card" href="台灣AI生態系訊號週報_2026-11-02–11-08.html">
+      <span class="arrow">→</span>
+      <div class="num">04</div>
+      <h2>台灣 AI 生態系訊號週報</h2>
+      <p>彙整一週台灣 AI 產業動態，篩選重點訊號並歸納趨勢。（2026/11/02 – 11/08）</p>
+    </a>
+
+    <!-- ===== 作品 05 ===== -->
+    <a class="card" href="炫彩版數字正常%20(3).html">
+      <span class="arrow">→</span>
+      <div class="num">05</div>
+      <h2>炫彩版數字視覺</h2>
+      <p>以鮮明色彩與動態效果呈現數字資訊的視覺實驗。</p>
+    </a>
+
   </div>
-
-<script>
-// 自動列出這個 GitHub 專案裡的所有 .html 作品（index.html 除外）
-// 新增作品時只要把 HTML 上傳到專案，這頁就會自動出現新卡片。
-(async function () {
-  const list = document.getElementById('list');
-
-  // 從網址判斷帳號與專案名稱，例如 帳號.github.io/專案名稱/
-  const owner = location.hostname.split('.')[0];
-  const repo = location.pathname.split('/').filter(Boolean)[0] || (owner + '.github.io');
-
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-
-  // 讀取每個作品頁面裡的 <title> 當作卡片標題
-  async function getTitle(file) {
-    try {
-      const res = await fetch(encodeURIComponent(file));
-      if (!res.ok) return null;
-      const html = await res.text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const t = doc.querySelector('title');
-      return t && t.textContent.trim() ? t.textContent.trim() : null;
-    } catch (e) { return null; }
-  }
-
-  try {
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
-    if (!res.ok) throw new Error(res.status);
-    const items = await res.json();
-    const files = items
-      .filter(f => f.type === 'file' && /\.html?$/i.test(f.name) && f.name.toLowerCase() !== 'index.html')
-      .map(f => f.name)
-      .sort((a, b) => a.localeCompare(b, 'zh-Hant'));
-
-    if (!files.length) { list.innerHTML = '<p class="msg">目前還沒有作品。</p>'; return; }
-
-    const titles = await Promise.all(files.map(getTitle));
-
-    list.innerHTML = files.map((file, i) => {
-      const fallback = file.replace(/\.html?$/i, '').replace(/_/g, ' ');
-      const title = titles[i] || fallback;
-      return `
-        <a class="card" href="${encodeURIComponent(file)}">
-          <span class="arrow">→</span>
-          <div class="num">${String(i + 1).padStart(2, '0')}</div>
-          <h2>${esc(title)}</h2>
-          <p>${esc(file)}</p>
-        </a>`;
-    }).join('');
-  } catch (e) {
-    list.innerHTML = '<p class="msg">作品清單暫時載入失敗，請稍後重新整理。</p>';
-  }
-})();
-</script>
 </body>
 </html>
